@@ -1285,7 +1285,7 @@
       if (!lines.length) return [];
 
       // Deteksi otomatis delimiter (koma, titik koma, atau tab)
-      const sampleLine = lines[0];
+      const sampleLine = lines.slice(0, 5).join('\n');
       let delimiter = ',';
       const semiCount = (sampleLine.match(/;/g) || []).length;
       const commaCount = (sampleLine.match(/,/g) || []).length;
@@ -1293,32 +1293,34 @@
       if (tabCount > commaCount && tabCount > semiCount) delimiter = '\t';
       else if (semiCount > commaCount) delimiter = ';';
 
-      const firstCols = splitCsvLine(lines[0], delimiter).map(c => c.toLowerCase().replace(/^"|"$/g, '').trim());
-      const hasHeader = firstCols.some(c =>
-        c === 'athlete' || c === 'nama' || c === 'name' || c === 'nama pelari' ||
-        c === 'distance' || c === 'jarak' || c === 'jarak (km)' || c === 'tanggal' || c === 'date'
-      );
-
-      // Deteksi indeks kolom berdasarkan header jika ada
+      // Cari baris header di 5 baris pertama
+      let headerIdx = -1;
       let colMap = null;
-      if (hasHeader) {
-        colMap = {
-          athlete: firstCols.findIndex(c => c === 'athlete'),
-          activity: firstCols.findIndex(c => c === 'activity'),
-          type: firstCols.findIndex(c => c === 'type'),
-          location: firstCols.findIndex(c => c === 'location' || c === 'lokasi' || c === 'judul'),
-          name: firstCols.findIndex(c => c === 'nama pelari' || c === 'name' || c === 'nama'),
-          date: firstCols.findIndex(c => c === 'date' || c === 'tanggal'),
-          distance: firstCols.findIndex(c => c.startsWith('distance') || c.startsWith('jarak')),
-          pace: firstCols.findIndex(c => c.startsWith('pace')),
-          unit: firstCols.findIndex(c => c === 'unit'),
-          duration: firstCols.findIndex(c => c.startsWith('duration') || c.startsWith('durasi')),
-          gender: firstCols.findIndex(c => c === 'gender' || c === 'jenis kelamin')
-        };
+      for (let i = 0; i < Math.min(5, lines.length); i++) {
+        const cols = splitCsvLine(lines[i], delimiter).map(c => c.toLowerCase().replace(/^"|"$/g, '').trim());
+        const nameIdx = cols.findIndex(c => c.includes('nama') || c.includes('name') || c.includes('pelari') || c.includes('runner'));
+        const distIdx = cols.findIndex(c => c.includes('distance') || c.includes('jarak') || c === 'km');
+        if (nameIdx >= 0 && distIdx >= 0) {
+          headerIdx = i;
+          colMap = {
+            athlete: cols.findIndex(c => c === 'athlete'),
+            activity: cols.findIndex(c => c === 'activity'),
+            type: cols.findIndex(c => c === 'type'),
+            location: cols.findIndex(c => c.includes('location') || c.includes('lokasi') || c.includes('judul') || c.includes('title')),
+            name: nameIdx,
+            date: cols.findIndex(c => c.includes('date') || c.includes('tanggal') || c.includes('waktu')),
+            distance: distIdx,
+            pace: cols.findIndex(c => c.includes('pace')),
+            unit: cols.findIndex(c => c === 'unit' || c === 'satuan'),
+            duration: cols.findIndex(c => c.includes('duration') || c.includes('durasi') || c.includes('time') || c.includes('elapsed')),
+            gender: cols.findIndex(c => c.includes('gender') || c.includes('kelamin'))
+          };
+          break;
+        }
       }
 
       const imported = [];
-      const startIdx = hasHeader ? 1 : 0;
+      const startIdx = headerIdx >= 0 ? headerIdx + 1 : 0;
 
       for (let idx = startIdx; idx < lines.length; idx++) {
         const cols = splitCsvLine(lines[idx], delimiter);
