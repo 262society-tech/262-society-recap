@@ -337,6 +337,19 @@
             Kunci / Logout Admin
           </button>
         </div>
+
+        <!-- Pengaturan Gender Pelari Langsung di Halaman Admin -->
+        <div class="pt-6 mt-6 border-t border-slate-800 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-white">Atur Gender Anggota (<span id="adminGenderCount">0</span>)</h3>
+              <p class="text-xs text-slate-400">Ubah gender pelari jika ada yang belum sesuai (pencocokan nama otomatis mengabaikan huruf besar/kecil).</p>
+            </div>
+          </div>
+          <div id="adminGenderListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-80 overflow-y-auto pr-1">
+            <!-- Populated via JS -->
+          </div>
+        </div>
       </section>
     </div>
   </main>
@@ -617,12 +630,37 @@
         if (parsed.genders && typeof parsed.genders === 'object') {
           state.genders = { ...INITIAL_GENDERS, ...parsed.genders };
         }
-        if (typeof parsed.sheetUrl === 'string') {
+        // Prioritaskan DEFAULT_SHEET_CSV_URL jika sudah di-hardcode di kode
+        if (!DEFAULT_SHEET_CSV_URL && typeof parsed.sheetUrl === 'string') {
           state.sheetUrl = parsed.sheetUrl;
         }
       } catch (err) {
         console.warn('Gagal membaca localStorage, menggunakan data bawaan:', err);
       }
+    }
+
+    function normalizeRunnerKey(name) {
+      return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    }
+
+    function normalizeGenderValue(raw) {
+      const val = String(raw || '').trim().toLowerCase();
+      if (['perempuan', 'cewe', 'wanita', 'female', 'f', 'p'].includes(val)) return 'Perempuan';
+      if (['laki-laki', 'laki laki', 'cowo', 'pria', 'male', 'm', 'l'].includes(val)) return 'Laki-laki';
+      return '';
+    }
+
+    function getRunnerGender(name) {
+      const clean = String(name || '').trim().replace(/\s+/g, ' ');
+      if (!clean) return 'Laki-laki';
+      if (state.genders[clean]) return normalizeGenderValue(state.genders[clean]) || 'Laki-laki';
+      const targetKey = normalizeRunnerKey(clean);
+      for (const [k, v] of Object.entries(state.genders || {})) {
+        if (normalizeRunnerKey(k) === targetKey) {
+          return normalizeGenderValue(v) || 'Laki-laki';
+        }
+      }
+      return 'Laki-laki';
     }
 
     function saveToStorage() {
@@ -712,7 +750,7 @@
         const stravaPaceNum = parseFloat(String(act.paceStr || '').replace(',', '.'));
         const fastestPaceVal = !Number.isNaN(stravaPaceNum) && stravaPaceNum > 0 ? stravaPaceNum : paceMinPerKm;
         const mInfo = getMonthInfo(act.date);
-        const gender = state.genders[name] || 'Laki-laki';
+        const gender = getRunnerGender(name);
 
         return {
           ...act,
@@ -1170,28 +1208,33 @@
 
     function renderGenderManagerList() {
       const container = document.getElementById('genderListContainer');
+      const adminContainer = document.getElementById('adminGenderListContainer');
       const countSpan = document.getElementById('memberCountSpan');
-      if (!container) return;
+      const adminCountSpan = document.getElementById('adminGenderCount');
+      if (!container && !adminContainer) return;
 
-      const namesSet = new Set(Object.keys(state.genders || {}));
+      const keyToDisplayName = new Map();
+      Object.keys(state.genders || {}).forEach(k => {
+        const clean = String(k || '').trim().replace(/\s+/g, ' ');
+        const key = normalizeRunnerKey(clean);
+        if (key && !keyToDisplayName.has(key)) keyToDisplayName.set(key, clean);
+      });
       state.activities.forEach(act => {
-        const clean = (act.name || '').trim();
-        if (clean) {
-          namesSet.add(clean);
-          if (!state.genders[clean]) state.genders[clean] = 'Laki-laki';
+        const clean = String(act.name || '').trim().replace(/\s+/g, ' ');
+        const key = normalizeRunnerKey(clean);
+        if (key) {
+          if (!keyToDisplayName.has(key)) keyToDisplayName.set(key, clean);
+          if (!getRunnerGender(clean)) state.genders[clean] = 'Laki-laki';
         }
       });
 
-      const names = Array.from(namesSet).sort((a, b) => a.localeCompare(b, 'id'));
+      const names = Array.from(keyToDisplayName.values()).sort((a, b) => a.localeCompare(b, 'id'));
       if (countSpan) countSpan.textContent = String(names.length);
+      if (adminCountSpan) adminCountSpan.textContent = String(names.length);
 
-      if (!names.length) {
-        container.innerHTML = `<p class="text-xs text-slate-400 col-span-2">Belum ada nama pelari terdaftar.</p>`;
-        return;
-      }
-
-      container.innerHTML = names.map(name => {
-        const currentGender = state.genders[name] || 'Laki-laki';
+      const emptyHtml = `<p class="text-xs text-slate-400 col-span-2">Belum ada nama pelari terdaftar.</p>`;
+      const cardsHtml = !names.length ? emptyHtml : names.map(name => {
+        const currentGender = getRunnerGender(name);
         return `
           <div class="flex items-center justify-between gap-3 bg-surface/90 border border-slate-800 rounded-xl px-3.5 py-2.5">
             <span class="text-xs sm:text-sm font-semibold text-white truncate" title="${escapeHtml(name)}">${escapeHtml(name)}</span>
@@ -1203,14 +1246,19 @@
         `;
       }).join('');
 
-      container.querySelectorAll('.runner-gender-select').forEach(sel => {
-        sel.addEventListener('change', e => {
-          const runnerName = e.target.getAttribute('data-runner-gender');
-          if (runnerName) {
-            state.genders[runnerName] = e.target.value;
-            saveToStorage();
-            refreshAll();
-          }
+      [container, adminContainer].forEach(target => {
+        if (!target) return;
+        target.innerHTML = cardsHtml;
+        target.querySelectorAll('.runner-gender-select').forEach(sel => {
+          sel.addEventListener('change', e => {
+            const runnerName = e.target.getAttribute('data-runner-gender');
+            if (runnerName) {
+              state.genders[runnerName] = e.target.value;
+              saveToStorage();
+              refreshAll();
+              showToast(`Gender ${runnerName} diubah ke ${e.target.value}.`, 'success');
+            }
+          });
         });
       });
     }
@@ -1309,7 +1357,7 @@
           const location = (colMap.location >= 0 ? cols[colMap.location] : '') || 'Run';
           const paceRaw = colMap.pace >= 0 ? (cols[colMap.pace] || '') : '';
           const paceStr = String(paceRaw).includes(':') ? String(paceRaw).replace(':', '.') : String(paceRaw);
-          const sheetGender = (colMap.gender >= 0 ? cols[colMap.gender] : '').trim();
+          const sheetGender = normalizeGenderValue(colMap.gender >= 0 ? cols[colMap.gender] : '');
 
           if (name && distance > 0) {
             imported.push({
@@ -1324,7 +1372,7 @@
               paceStr,
               unit: colMap.unit >= 0 ? (cols[colMap.unit] || 'km') : 'km',
               durationStr,
-              genderFromSheet: (sheetGender === 'Laki-laki' || sheetGender === 'Perempuan') ? sheetGender : ''
+              genderFromSheet: sheetGender
             });
           }
           continue;
@@ -1339,7 +1387,7 @@
           const unit = (cols[8] || 'km').trim();
           const durationStr = (cols[9] || '0:30:00').trim();
           const location = (cols[3] || 'Run').trim();
-          const sheetGender = (cols[15] || '').trim();
+          const sheetGender = normalizeGenderValue(cols[15] || '');
 
           if (name && distance > 0) {
             imported.push({
@@ -1354,7 +1402,7 @@
               paceStr,
               unit,
               durationStr,
-              genderFromSheet: (sheetGender === 'Laki-laki' || sheetGender === 'Perempuan') ? sheetGender : ''
+              genderFromSheet: sheetGender
             });
           }
           continue;
@@ -1670,7 +1718,7 @@
             if (item.genderFromSheet) {
               state.genders[item.name] = item.genderFromSheet;
             } else if (!state.genders[item.name]) {
-              state.genders[item.name] = 'Laki-laki';
+              state.genders[item.name] = getRunnerGender(item.name);
             }
           });
           state.activities = imported;
@@ -1731,7 +1779,7 @@
             if (item.genderFromSheet) {
               state.genders[item.name] = item.genderFromSheet;
             } else if (!state.genders[item.name]) {
-              state.genders[item.name] = 'Laki-laki';
+              state.genders[item.name] = getRunnerGender(item.name);
             }
           });
           state.activities = imported;
@@ -1798,22 +1846,34 @@
         refreshAll();
 
         // Auto-sync dari Google Spreadsheet jika URL CSV sudah disetel
-        const activeUrl = state.sheetUrl || DEFAULT_SHEET_CSV_URL;
+        const activeUrl = DEFAULT_SHEET_CSV_URL || state.sheetUrl;
         if (activeUrl) {
-          const cacheBuster = activeUrl.includes('?') ? `&_t=${Date.now()}` : `?_t=${Date.now()}`;
-          fetch(activeUrl + cacheBuster)
+          const resolvedUrl = (function normalize(rawUrl) {
+            const trimmed = String(rawUrl || '').trim();
+            const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+            if (!match) return trimmed;
+            if (trimmed.includes('/pub') && trimmed.includes('output=csv')) return trimmed;
+            const gidMatch = trimmed.match(/[?&]gid=([0-9]+)/);
+            const gid = gidMatch ? gidMatch[1] : '0';
+            return `https://docs.google.com/spreadsheets/d/${match[1]}/gviz/tq?tqx=out:csv&gid=${gid}`;
+          })(activeUrl);
+
+          const cacheBuster = resolvedUrl.includes('?') ? `&_t=${Date.now()}` : `?_t=${Date.now()}`;
+          fetch(resolvedUrl + cacheBuster)
             .then(res => (res.ok ? res.text() : Promise.reject(new Error(`HTTP ${res.status}`))))
             .then(text => {
+              if (/^\s*<!doctype html|<html[\s>]/i.test(text)) return;
               const imported = parseCsvText(text);
               if (!imported.length) return;
               imported.forEach(item => {
                 if (item.genderFromSheet) {
                   state.genders[item.name] = item.genderFromSheet;
                 } else if (!state.genders[item.name]) {
-                  state.genders[item.name] = 'Laki-laki';
+                  state.genders[item.name] = getRunnerGender(item.name);
                 }
               });
               state.activities = imported;
+              state.sheetUrl = resolvedUrl;
               saveToStorage();
               refreshAll();
             })
