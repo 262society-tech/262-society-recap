@@ -56,34 +56,34 @@
 <body class="min-h-screen antialiased selection:bg-strava/30 selection:text-white">
 
   <!-- Top Header -->
-  <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80">
-    <div class="max-w-6xl mx-auto px-4 py-3 sm:py-3.5 flex items-center justify-between gap-2.5 sm:gap-4">
-      <div class="flex items-center gap-3 min-w-0 flex-1">
-        <!-- Logo Kiri: 1.png -->
-        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-900/80 border border-slate-700/80 flex items-center justify-center shadow-lg overflow-hidden shrink-0">
-          <img src="1.png" alt="Logo Kiri" class="w-full h-full object-contain p-1" onerror="this.onerror=null;this.parentElement.innerHTML='<i class=\'fa-solid fa-person-running text-strava text-xl\'></i>';" />
-        </div>
-        <div class="min-w-0 flex-1">
-          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight truncate">Recap Lari Komunitas</h1>
-          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
-            <span id="db-status-badge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25 shrink-0">
-              <span id="db-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-              <span id="db-status-text">Data Demo</span>
-            </span>
-            <span id="last-sync-text" class="text-xs text-slate-300 leading-snug font-medium"></span>
-          </div>
+  <header class="sticky top-0 z-40 glass-card border-b border-emerald-500/25">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-3 sm:py-4 relative flex items-center justify-between gap-2 sm:gap-4">
+      <!-- Logo Kiri: 1.png (Lebih Menonjol) -->
+      <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-slate-950/85 border-2 border-emerald-400/50 flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.28)] overflow-hidden shrink-0 ring-2 ring-emerald-500/15">
+        <img src="1.png" alt="Logo Kiri" class="w-full h-full object-contain p-1.5" onerror="this.onerror=null;this.parentElement.innerHTML='<i class=\'fa-solid fa-person-running text-strava text-2xl sm:text-3xl\'></i>';" />
+      </div>
+
+      <!-- Judul & Status Terpusat di Tengah -->
+      <div class="min-w-0 flex-1 text-center px-1 sm:px-3">
+        <h1 class="text-base sm:text-2xl font-extrabold tracking-tight text-white leading-tight drop-shadow-sm">Recap Lari Komunitas</h1>
+        <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 mt-1.5">
+          <span id="db-status-badge" class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25 shrink-0">
+            <span id="db-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="db-status-text">Data Demo</span>
+          </span>
+          <span id="last-sync-text" class="text-[11px] sm:text-xs text-slate-200 leading-snug font-medium"></span>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <!-- Logo Kanan: 2.png -->
-        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-slate-900/80 border border-slate-700/80 flex items-center justify-center shadow-lg overflow-hidden shrink-0">
-          <img src="2.png" alt="Logo Kanan" class="w-full h-full object-contain p-1" onerror="this.onerror=null;this.style.display='none';" />
+      <!-- Logo Kanan: 2.png (Lebih Menonjol) & Tombol Admin Kecil -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-slate-950/85 border-2 border-emerald-400/50 flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.28)] overflow-hidden shrink-0 ring-2 ring-emerald-500/15">
+          <img src="2.png" alt="Logo Kanan" class="w-full h-full object-contain p-1.5" onerror="this.onerror=null;this.style.display='none';" />
         </div>
 
         <!-- Tombol Panel Admin (Kecil, Ikon Saja) -->
-        <button onclick="openAdminModal()" id="header-admin-btn" title="Admin Database" aria-label="Admin Database" class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 inline-flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-strava border border-slate-700/80 transition shadow-md">
-          <i class="fa-solid fa-shield-halved text-sm sm:text-base"></i>
+        <button onclick="openAdminModal()" id="header-admin-btn" title="Admin Database" aria-label="Admin Database" class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 inline-flex items-center justify-center rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-95 text-strava border border-emerald-500/30 transition shadow-md">
+          <i class="fa-solid fa-shield-halved text-xs sm:text-sm"></i>
         </button>
       </div>
     </div>
