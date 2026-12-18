@@ -154,6 +154,7 @@
             <i class="fa-solid fa-right-from-bracket"></i> Kunci
           </button>
         </div>
+        <div id="admin-gender-debug" class="text-[11px] text-slate-300 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 hidden"></div>
       </div>
     </div>
   </div>
@@ -1005,12 +1006,13 @@
       const map = {};
       if (!rows || rows.length === 0) return map;
 
-      // Cari baris header secara dinamis (di sheet Data Anggota, header ada di baris ke-4 kolom B & C)
+      // Scan semua baris untuk mendeteksi baris data yang jelas berisi "Laki-laki" atau "Perempuan"
+      // sehingga tidak bergantung pada baris header/merged title di Google Sheet
       let headerRowIdx = -1;
       let nameIdx = -1;
       let genderIdx = -1;
 
-      for (let i = 0; i < Math.min(rows.length, 10); i++) {
+      for (let i = 0; i < Math.min(rows.length, 20); i++) {
         const lowerRow = rows[i].map(cell => String(cell || "").trim().toLowerCase());
         const nIdx = lowerRow.findIndex(h => h.includes("nama pelari") || h === "nama" || h === "name");
         const gIdx = lowerRow.findIndex(h => h.includes("gender") || h.includes("kelamin") || h === "jk");
@@ -1022,13 +1024,11 @@
         }
       }
 
-      // Fallback default jika header tidak ditemukan persis: kolom B (1) & C (2) mulai baris ke-4
       if (headerRowIdx === -1) {
-        // Deteksi otomatis dari baris yang berisi "Laki-laki" atau "Perempuan"
-        for (let i = 0; i < Math.min(rows.length, 15); i++) {
+        for (let i = 0; i < Math.min(rows.length, 30); i++) {
           const gIdx = rows[i].findIndex(cell => {
             const v = String(cell || "").trim().toLowerCase();
-            return v === "laki-laki" || v === "perempuan";
+            return v === "laki-laki" || v === "perempuan" || v === "laki" || v === "cowo" || v === "cewe";
           });
           if (gIdx > 0) {
             headerRowIdx = i - 1;
@@ -1045,7 +1045,7 @@
         genderIdx = rows[0].length > 2 ? 2 : 1;
       }
 
-      for (let i = headerRowIdx + 1; i < rows.length; i++) {
+      for (let i = Math.max(0, headerRowIdx + 1); i < rows.length; i++) {
         const row = rows[i];
         if (!row) continue;
         const name = String(row[nameIdx] || "").trim();
@@ -1130,8 +1130,8 @@
           return null;
         };
 
-        const [membersCsvRange, runsCsv] = await Promise.all([
-          fetchSheetCsv(["Data_Anggota", "Data Anggota"], "B4:C500"),
+        const [membersCsvFull, runsCsv] = await Promise.all([
+          fetchSheetCsv(["Data_Anggota", "Data Anggota"], ""),
           fetchSheetCsv(["Data_Lari", "Data Lari"])
         ]);
 
@@ -1140,14 +1140,14 @@
         const runsRows = parseCSV(runsCsv);
 
         let membersMap = {};
-        if (membersCsvRange) {
-          membersMap = parseMembersRows(parseCSV(membersCsvRange));
+        if (membersCsvFull) {
+          membersMap = parseMembersRows(parseCSV(membersCsvFull));
         }
-        // Fallback: jika pakai range B4:C500 kosong, coba ambil seluruh sheet Data_Anggota
+        // Fallback: jika masih 0, coba dengan range B4:C500
         if (Object.keys(membersMap).length === 0) {
-          const membersCsvFull = await fetchSheetCsv(["Data_Anggota", "Data Anggota"], "");
-          if (membersCsvFull) {
-            membersMap = parseMembersRows(parseCSV(membersCsvFull));
+          const membersCsvRange = await fetchSheetCsv(["Data_Anggota", "Data Anggota"], "B4:C500");
+          if (membersCsvRange) {
+            membersMap = parseMembersRows(parseCSV(membersCsvRange));
           }
         }
 
@@ -1170,8 +1170,12 @@
         updateStatusBadge();
         updateAdminSyncInfo();
         renderAll();
+
+        const maleCount = Object.values(membersMap).filter(g => g === "Laki-laki").length;
+        const femaleCount = Object.values(membersMap).filter(g => g === "Perempuan").length;
+        const unknownCount = Object.values(membersMap).filter(g => g === "Belum Terdata").length;
         const genderCount = Object.keys(membersMap).length;
-        showToast(`Sync berhasil! ${parsedRuns.length} data lari & ${genderCount} data gender dimuat.`, genderCount > 0 ? "success" : "info");
+        showToast(`Sync berhasil! Lari: ${parsedRuns.length} | Gender: ${maleCount} L, ${femaleCount} P, ${unknownCount} ?`, genderCount > 0 ? "success" : "info");
       } catch (err) {
         showToast("Gagal terhubung ke Google Sheet. Pastikan akses disetel ke Publik (Viewer).", "error");
       } finally {
@@ -1241,11 +1245,21 @@
 
     function updateAdminSyncInfo() {
       const infoEl = document.getElementById("admin-sync-info");
+      const debugEl = document.getElementById("admin-gender-debug");
       if (!infoEl) return;
       if (state.isLive) {
         infoEl.textContent = `Status: Live (${state.lastSync || "Tersinkron"})`;
+        if (debugEl) {
+          const vals = Object.values(state.membersMap || {});
+          const l = vals.filter(g => g === "Laki-laki").length;
+          const p = vals.filter(g => g === "Perempuan").length;
+          const u = vals.filter(g => g === "Belum Terdata").length;
+          debugEl.innerHTML = `<span class="font-semibold text-white">Data Anggota Terbaca:</span> ${vals.length} orang • <span class="text-sky-300">${l} Laki-laki</span> • <span class="text-pink-300">${p} Perempuan</span> • <span class="text-slate-400">${u} Belum Terdata</span>`;
+          debugEl.classList.remove("hidden");
+        }
       } else {
         infoEl.textContent = "Status: Data Demo";
+        if (debugEl) debugEl.classList.add("hidden");
       }
     }
 
@@ -1255,6 +1269,8 @@
         showToast("Link Google Sheet tidak boleh kosong.", "error");
         return;
       }
+      localStorage.removeItem(STORAGE_KEY);
+      state.membersMap = {};
       state.sheetUrl = urlInput;
       await syncFromGoogleSheets(false);
     }
