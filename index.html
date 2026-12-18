@@ -1006,52 +1006,37 @@
       const map = {};
       if (!rows || rows.length === 0) return map;
 
-      // Scan semua baris untuk mendeteksi baris data yang jelas berisi "Laki-laki" atau "Perempuan"
-      // sehingga tidak bergantung pada baris header/merged title di Google Sheet
-      let headerRowIdx = -1;
-      let nameIdx = -1;
-      let genderIdx = -1;
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row || row.length < 2) continue;
 
-      for (let i = 0; i < Math.min(rows.length, 20); i++) {
-        const lowerRow = rows[i].map(cell => String(cell || "").trim().toLowerCase());
-        const nIdx = lowerRow.findIndex(h => h.includes("nama pelari") || h === "nama" || h === "name");
-        const gIdx = lowerRow.findIndex(h => h.includes("gender") || h.includes("kelamin") || h === "jk");
-        if (nIdx >= 0 && gIdx >= 0) {
-          headerRowIdx = i;
-          nameIdx = nIdx;
-          genderIdx = gIdx;
-          break;
-        }
-      }
+        // Cari sel yang jelas merupakan nilai Gender di baris ini
+        const genderIdx = row.findIndex(cell => {
+          const v = String(cell || "").trim().toLowerCase();
+          return (
+            v === "laki-laki" || v === "laki" || v === "cowo" || v === "pria" ||
+            v === "perempuan" || v === "cewe" || v === "wanita" || v === "male" || v === "female"
+          );
+        });
 
-      if (headerRowIdx === -1) {
-        for (let i = 0; i < Math.min(rows.length, 30); i++) {
-          const gIdx = rows[i].findIndex(cell => {
-            const v = String(cell || "").trim().toLowerCase();
-            return v === "laki-laki" || v === "perempuan" || v === "laki" || v === "cowo" || v === "cewe";
-          });
-          if (gIdx > 0) {
-            headerRowIdx = i - 1;
-            genderIdx = gIdx;
-            nameIdx = gIdx - 1;
-            break;
+        if (genderIdx > 0) {
+          // Ambil sel tepat di sebelah kiri kolom gender sebagai Nama Pelari
+          let name = String(row[genderIdx - 1] || "").trim();
+          // Jika kosong, cari sel teks terdekat di sebelah kiri
+          if (!name) {
+            for (let j = genderIdx - 1; j >= 0; j--) {
+              const candidate = String(row[j] || "").trim();
+              if (candidate) {
+                name = candidate;
+                break;
+              }
+            }
+          }
+          const lowerName = name.toLowerCase();
+          if (name && lowerName !== "nama pelari" && lowerName !== "nama" && lowerName !== "name") {
+            map[normalizeRunnerKey(name)] = normalizeGender(row[genderIdx]);
           }
         }
-      }
-
-      if (headerRowIdx === -1) {
-        headerRowIdx = 0;
-        nameIdx = rows[0].length > 2 ? 1 : 0;
-        genderIdx = rows[0].length > 2 ? 2 : 1;
-      }
-
-      for (let i = Math.max(0, headerRowIdx + 1); i < rows.length; i++) {
-        const row = rows[i];
-        if (!row) continue;
-        const name = String(row[nameIdx] || "").trim();
-        if (!name || name.toLowerCase() === "nama pelari") continue;
-        const gender = normalizeGender(row[genderIdx]);
-        map[normalizeRunnerKey(name)] = gender;
       }
       return map;
     }
@@ -1116,7 +1101,7 @@
           const rangeParam = range ? `&range=${encodeURIComponent(range)}` : "";
           const cacheBust = `&_=${Date.now()}`;
           for (const name of sheetNames) {
-            const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(name)}${rangeParam}${cacheBust}`;
+            const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(name)}${rangeParam}${cacheBust}`;
             try {
               const res = await fetch(url);
               if (res.ok) {
@@ -1131,7 +1116,7 @@
         };
 
         const [membersCsvFull, runsCsv] = await Promise.all([
-          fetchSheetCsv(["Data_Anggota", "Data Anggota"], ""),
+          fetchSheetCsv(["Data_Anggota", "Data Anggota"], "B4:C500"),
           fetchSheetCsv(["Data_Lari", "Data Lari"])
         ]);
 
@@ -1143,11 +1128,11 @@
         if (membersCsvFull) {
           membersMap = parseMembersRows(parseCSV(membersCsvFull));
         }
-        // Fallback: jika masih 0, coba dengan range B4:C500
-        if (Object.keys(membersMap).length === 0) {
-          const membersCsvRange = await fetchSheetCsv(["Data_Anggota", "Data Anggota"], "B4:C500");
-          if (membersCsvRange) {
-            membersMap = parseMembersRows(parseCSV(membersCsvRange));
+        // Fallback: jika masih 0 atau sangat sedikit, ambil tanpa range
+        if (Object.keys(membersMap).length < 5) {
+          const membersCsvAll = await fetchSheetCsv(["Data_Anggota", "Data Anggota"], "");
+          if (membersCsvAll) {
+            membersMap = parseMembersRows(parseCSV(membersCsvAll));
           }
         }
 
