@@ -1010,72 +1010,71 @@
         const row = rows[i];
         if (!row || row.length < 2) continue;
 
-        // Cari sel yang jelas merupakan nilai Gender di baris ini
-        const genderIdx = row.findIndex(cell => {
-          const v = String(cell || "").trim().toLowerCase();
-          return (
-            v === "laki-laki" || v === "laki" || v === "cowo" || v === "pria" ||
-            v === "perempuan" || v === "cewe" || v === "wanita" || v === "male" || v === "female"
-          );
-        });
-
-        if (genderIdx > 0) {
-          // Ambil sel tepat di sebelah kiri kolom gender sebagai Nama Pelari
-          let name = String(row[genderIdx - 1] || "").trim();
-          // Jika kosong, cari sel teks terdekat di sebelah kiri
-          if (!name) {
-            for (let j = genderIdx - 1; j >= 0; j--) {
-              const candidate = String(row[j] || "").trim();
-              if (candidate) {
-                name = candidate;
-                break;
-              }
-            }
-          }
-          const lowerName = name.toLowerCase();
-          if (name && lowerName !== "nama pelari" && lowerName !== "nama" && lowerName !== "name") {
-            map[normalizeRunnerKey(name)] = normalizeGender(row[genderIdx]);
-          }
-        }
+    function parsePaceValue(val) {
+      if (val === null || val === undefined) return 0;
+      const s = String(val).trim();
+      if (!s) return 0;
+      // Format mm:ss (contoh: 7:09 -> 7.15 menit/km)
+      const mmss = s.match(/^(\d{1,2}):(\d{2})$/);
+      if (mmss) {
+        return parseInt(mmss[1], 10) + (parseInt(mmss[2], 10) / 60);
       }
-      return map;
-    }
-
-    function normalizeRunnerKey(name) {
-      return String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
+      // Format hh:mm:ss
+      const hhmmss = s.match(/^(\d{1,2}):(\d{2}):(\d{2})$/);
+      if (hhmmss) {
+        return (parseInt(hhmmss[1], 10) * 60) + parseInt(hhmmss[2], 10) + (parseInt(hhmmss[3], 10) / 60);
+      }
+      return parseIDNumber(s);
     }
 
     function parseRunsRows(rows) {
       const list = [];
-      if (rows.length < 2) return list;
-      const headers = rows[0].map(h => h.toLowerCase());
-      const idx = (keywords, fallback) => {
+      if (!rows || rows.length < 2) return list;
+
+      // Cari baris header (yang mengandung "athlete" atau "distance" atau "name")
+      let headerIdx = 0;
+      for (let i = 0; i < Math.min(rows.length, 5); i++) {
+        const line = rows[i].map(c => String(c || "").toLowerCase()).join(" ");
+        if (line.includes("distance") || line.includes("athlete") || line.includes("estpace")) {
+          headerIdx = i;
+          break;
+        }
+      }
+
+      const headers = rows[headerIdx].map(h => String(h || "").trim().toLowerCase());
+      const findFirst = (keywords, fallback) => {
         const i = headers.findIndex(h => keywords.some(k => h.includes(k)));
         return i >= 0 ? i : fallback;
       };
 
-      const nameI = idx(["nama", "pelari", "name"], 0);
-      const titleI = idx(["judul", "title", "lokasi", "aktivitas"], 1);
-      const dateI = idx(["tanggal", "date", "waktu"], 2);
-      const distI = idx(["jarak", "distance", "km"], 3);
-      const durI = idx(["durasi", "duration", "moving"], 4);
-      const paceI = idx(["pace"], 5);
-      const speedI = idx(["speed", "kecepatan"], 6);
+      const nameI = findFirst(["nama", "name", "pelari"], 4);
+      const titleI = findFirst(["location", "lokasi", "judul", "title"], 3);
+      const dateI = findFirst(["date", "tanggal", "waktu"], 5);
+      // Ambil kolom Distance PERTAMA (km), bukan yang kedua (pace)
+      const distI = headers.findIndex(h => h.includes("distance") || h.includes("jarak"));
+      const finalDistI = distI >= 0 ? distI : 6;
+      const durI = findFirst(["duration", "durasi", "moving"], 9);
+      const paceI = findFirst(["estpace", "pace"], 12);
+      const speedI = findFirst(["estspeed", "speed", "kecepatan"], 13);
 
-      for (let i = 1; i < rows.length; i++) {
+      for (let i = headerIdx + 1; i < rows.length; i++) {
         const r = rows[i];
-        const name = (r[nameI] || "").trim();
-        if (!name) continue;
-        const distance = parseIDNumber(r[distI]);
-        const pace = parseIDNumber(r[paceI]);
+        const name = String(r[nameI] || "").trim();
+        if (!name || name.toLowerCase() === "name" || name.toLowerCase() === "nama pelari") continue;
+
+        const distance = parseIDNumber(r[finalDistI]);
+        // Filter angka jarak yang tidak masuk akal (misal salah kolom > 500 km dalam 1 sesi)
+        if (distance < 0 || distance > 500) continue;
+
+        const pace = parsePaceValue(r[paceI]);
         const speed = parseIDNumber(r[speedI]) || (pace > 0 ? 60 / pace : 0);
 
         list.push({
           name,
-          title: (r[titleI] || "Aktivitas Lari").trim(),
-          date: (r[dateI] || "").trim(),
+          title: String(r[titleI] || "Aktivitas Lari").trim(),
+          date: String(r[dateI] || "").trim(),
           distance,
-          duration: (r[durI] || "-").trim(),
+          duration: String(r[durI] || "-").trim(),
           pace,
           speed,
           gender: state.membersMap[normalizeRunnerKey(name)] || "Belum Terdata"
@@ -1097,11 +1096,12 @@
       if (adminBtn) adminBtn.disabled = true;
 
       try {
-        const fetchSheetCsv = async (sheetNames, range = "") => {
+        const fetchSheetCsv = async (sheetNames, range = "", useHeadersZero = false) => {
           const rangeParam = range ? `&range=${encodeURIComponent(range)}` : "";
+          const headersParam = useHeadersZero ? "&headers=0" : "";
           const cacheBust = `&_=${Date.now()}`;
           for (const name of sheetNames) {
-            const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(name)}${rangeParam}${cacheBust}`;
+            const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv${headersParam}&sheet=${encodeURIComponent(name)}${rangeParam}${cacheBust}`;
             try {
               const res = await fetch(url);
               if (res.ok) {
@@ -1116,8 +1116,8 @@
         };
 
         const [membersCsvFull, runsCsv] = await Promise.all([
-          fetchSheetCsv(["Data_Anggota", "Data Anggota"], "B4:C500"),
-          fetchSheetCsv(["Data_Lari", "Data Lari"])
+          fetchSheetCsv(["Data_Anggota", "Data Anggota"], "B4:C500", true),
+          fetchSheetCsv(["Data_Lari", "Data Lari"], "", false)
         ]);
 
         if (!runsCsv) throw new Error("Gagal mengambil tab Data_Lari / Data Lari");
