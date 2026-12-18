@@ -58,9 +58,9 @@
   <!-- Top Header -->
   <header class="sticky top-0 z-40 glass-card border-b border-emerald-500/25">
     <div class="max-w-6xl mx-auto px-3 sm:px-5 py-3 sm:py-4 relative flex items-center justify-between gap-2 sm:gap-4">
-      <!-- Logo Kiri: 1.png (Lebih Menonjol) -->
-      <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-slate-950/85 border-2 border-emerald-400/50 flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.28)] overflow-hidden shrink-0 ring-2 ring-emerald-500/15">
-        <img src="1.png" alt="Logo Kiri" class="w-full h-full object-contain p-1.5" onerror="this.onerror=null;this.parentElement.innerHTML='<i class=\'fa-solid fa-person-running text-strava text-2xl sm:text-3xl\'></i>';" />
+      <!-- Logo Kiri: 1.png (Transparan tanpa kotak) -->
+      <div class="w-16 h-16 sm:w-24 sm:h-24 flex items-center justify-center shrink-0">
+        <img src="1.png" alt="Logo Kiri" class="w-full h-full object-contain mix-blend-screen drop-shadow-[0_0_14px_rgba(16,185,129,0.4)]" onerror="this.onerror=null;this.parentElement.innerHTML='<i class=\'fa-solid fa-person-running text-strava text-2xl sm:text-3xl\'></i>';" />
       </div>
 
       <!-- Judul & Status Terpusat di Tengah -->
@@ -75,10 +75,10 @@
         </div>
       </div>
 
-      <!-- Logo Kanan: 2.png (Lebih Menonjol) & Tombol Admin Kecil -->
+      <!-- Logo Kanan: 2.png (Transparan tanpa kotak) & Tombol Admin Kecil -->
       <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-        <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-slate-950/85 border-2 border-emerald-400/50 flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.28)] overflow-hidden shrink-0 ring-2 ring-emerald-500/15">
-          <img src="2.png" alt="Logo Kanan" class="w-full h-full object-contain p-1.5" onerror="this.onerror=null;this.style.display='none';" />
+        <div class="w-16 h-16 sm:w-24 sm:h-24 flex items-center justify-center shrink-0">
+          <img src="2.png" alt="Logo Kanan" class="w-full h-full object-contain mix-blend-screen drop-shadow-[0_0_14px_rgba(16,185,129,0.4)]" onerror="this.onerror=null;this.style.display='none';" />
         </div>
 
         <!-- Tombol Panel Admin (Kecil, Ikon Saja) -->
@@ -857,7 +857,13 @@
     async function saveAndSync() {
       const msg = document.getElementById('admin-sync-msg');
       const btn = document.getElementById('btn-sync-db');
-      state.sheetId = document.getElementById('sheet-id-input').value.trim();
+      let rawInput = document.getElementById('sheet-id-input').value.trim();
+      const match = rawInput.match(/\/d\/([a-zA-Z0-9-_]+)/);
+      if (match) {
+        rawInput = match[1];
+        document.getElementById('sheet-id-input').value = rawInput;
+      }
+      state.sheetId = rawInput;
       state.runsTab = document.getElementById('sheet-runs-tab').value.trim() || 'Data_Lari';
       state.membersTab = document.getElementById('sheet-members-tab').value.trim() || 'Data_Anggota';
       btn.disabled = true;
