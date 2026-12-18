@@ -545,8 +545,8 @@
     const STORAGE_KEY = 'running_recap_komunitas_v1';
     // Tempelkan URL Publish-to-Web CSV dari Google Sheet Anda di bawah ini
     // agar setiap anggota yang membuka web otomatis mendapatkan data terbaru dari Spreadsheet:
-    const DEFAULT_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1WRzxaLZ4rn-CeLC91wdIH6ZHGOTaxi1fCSlOyJKuopQ/gviz/tq?tqx=out:csv&gid=827400440';
-
+    const DEFAULT_SHEET_SHEET_NAME = 'Data Lari';
+    const DEFAULT_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1WRzxaLZ4rn-CeLC91wdIH6ZHGOTaxi1fCSlOyJKuopQ/gviz/tq?tqx=out:csv&sheet=Data%20Lari';
     const INITIAL_ACTIVITIES = [
       { id: 'act-1', athlete: '/athletes/138484987', activity: '/activities/21284437476', type: 'Run', location: 'Afternoon Run', name: 'indra setiawan', date: '2026-12-09T17:51:00.000+07:00', distance: 7.29, paceStr: '6.52', unit: 'km', durationStr: '0:50:10' },
       { id: 'act-2', athlete: '/athletes/168885110', activity: '/activities/21284867891', type: 'Run', location: 'Evening Run', name: 'Bayu Bagastian', date: '2026-12-09T18:34:00.000+07:00', distance: 7.00, paceStr: '5.58', unit: 'km', durationStr: '0:41:47' },
@@ -663,16 +663,18 @@
       return 'Laki-laki';
     }
 
-    function saveToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          activities: state.activities,
-          genders: state.genders,
-          sheetUrl: state.sheetUrl
-        }));
-      } catch (err) {
-        console.warn('Gagal menyimpan ke localStorage:', err);
-      }
+    function applyGenderMappingFromRows(rows) {
+      let updated = 0;
+      (rows || []).forEach(row => {
+        const cleanName = String(row.name || '').trim().replace(/\s+/g, ' ');
+        const normGender = normalizeGenderValue(row.genderFromSheet || row.gender || '');
+        if (cleanName && normGender) {
+          state.genders[cleanName] = normGender;
+          updated += 1;
+        }
+      });
+      return updated;
+    }
     }
 
     function formatIdNumber(num, decimals = 2) {
@@ -1676,20 +1678,16 @@
         state.genders = { ...INITIAL_GENDERS };
         saveToStorage();
         refreshAll();
-        showToast('Data dikembalikan ke 15 aktivitas awal Strava.', 'info');
-      });
-
-      // Sync / CSV Modal controls
-      const syncModal = document.getElementById('syncModal');
-      const urlInput = document.getElementById('sheetCsvUrlInput');
-
-      function normalizeGoogleSheetCsvUrl(rawUrl) {
+      function normalizeGoogleSheetCsvUrl(rawUrl, preferredSheetName = DEFAULT_SHEET_SHEET_NAME) {
         const trimmed = String(rawUrl || '').trim();
         if (!trimmed) return '';
         const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
         if (!match) return trimmed;
         const sheetId = match[1];
         if (trimmed.includes('/pub') && trimmed.includes('output=csv')) return trimmed;
+        if (preferredSheetName) {
+          return `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(preferredSheetName)}`;
+        }
         const gidMatch = trimmed.match(/[?&]gid=([0-9]+)/);
         const gid = gidMatch ? gidMatch[1] : '0';
         return `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&gid=${gid}`;
@@ -1699,9 +1697,14 @@
         const resolvedUrl = normalizeGoogleSheetCsvUrl(targetUrl);
         if (!resolvedUrl) return false;
         try {
-          if (!silent) showToast('Menyinkronkan data dari Google Spreadsheet...', 'info');
+          if (!silent) showToast('Menyinkronkan data dari sheet Data Lari...', 'info');
           const cacheBuster = resolvedUrl.includes('?') ? `&_t=${Date.now()}` : `?_t=${Date.now()}`;
-          const res = await fetch(resolvedUrl + cacheBuster);
+          let res = await fetch(resolvedUrl + cacheBuster);
+          if (!res.ok && targetUrl.includes('gid=')) {
+            const gidFallbackUrl = normalizeGoogleSheetCsvUrl(targetUrl, '');
+            const fbBuster = gidFallbackUrl.includes('?') ? `&_t=${Date.now()}` : `?_t=${Date.now()}`;
+            res = await fetch(gidFallbackUrl + fbBuster);
+          }
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const text = await res.text();
           if (/^\s*<!doctype html|<html[\s>]/i.test(text)) {
@@ -1714,10 +1717,9 @@
             if (!silent) showToast(`Format tidak dikenali. Baris awal: "${firstLine}"`, 'error');
             return false;
           }
+          applyGenderMappingFromRows(imported);
           imported.forEach(item => {
-            if (item.genderFromSheet) {
-              state.genders[item.name] = item.genderFromSheet;
-            } else if (!state.genders[item.name]) {
+            if (!state.genders[item.name]) {
               state.genders[item.name] = getRunnerGender(item.name);
             }
           });
@@ -1725,7 +1727,7 @@
           state.sheetUrl = resolvedUrl;
           saveToStorage();
           refreshAll();
-          if (!silent) showToast(`Berhasil sinkronisasi ${imported.length} aktivitas dari Spreadsheet!`, 'success');
+          if (!silent) showToast(`Berhasil sinkronisasi ${imported.length} aktivitas dari sheet Data Lari!`, 'success');
           return true;
         } catch (err) {
           console.error('Fetch CSV error:', err);
@@ -1853,6 +1855,9 @@
             const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
             if (!match) return trimmed;
             if (trimmed.includes('/pub') && trimmed.includes('output=csv')) return trimmed;
+            if (DEFAULT_SHEET_SHEET_NAME) {
+              return `https://docs.google.com/spreadsheets/d/${match[1]}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(DEFAULT_SHEET_SHEET_NAME)}`;
+            }
             const gidMatch = trimmed.match(/[?&]gid=([0-9]+)/);
             const gid = gidMatch ? gidMatch[1] : '0';
             return `https://docs.google.com/spreadsheets/d/${match[1]}/gviz/tq?tqx=out:csv&gid=${gid}`;
@@ -1865,10 +1870,9 @@
               if (/^\s*<!doctype html|<html[\s>]/i.test(text)) return;
               const imported = parseCsvText(text);
               if (!imported.length) return;
+              applyGenderMappingFromRows(imported);
               imported.forEach(item => {
-                if (item.genderFromSheet) {
-                  state.genders[item.name] = item.genderFromSheet;
-                } else if (!state.genders[item.name]) {
+                if (!state.genders[item.name]) {
                   state.genders[item.name] = getRunnerGender(item.name);
                 }
               });
