@@ -151,40 +151,40 @@
         <div class="pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
           <span id="admin-sync-info">Status: Data Demo</span>
           <button onclick="logoutAdmin()" class="text-rose-400 hover:text-rose-300 font-semibold inline-flex items-center gap-1">
-            <i class="fa-solid fa-right-from-bracket"></i> Kunci
-          </button>
+      <!-- Filter Periode (Mingguan / Bulanan / Tahunan) & Urutkan -->
+      <div class="glass-card rounded-2xl p-3.5 sm:p-4 space-y-3">
+        <!-- Segmented Pill Tipe Periode -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <i class="fa-regular fa-calendar-days mr-1 text-strava"></i> Mode Periode
+          </span>
+          <div id="period-mode-pills" class="inline-flex bg-slate-900 p-1 rounded-xl border border-slate-700/80 gap-0.5">
+            <button data-mode="weekly" class="period-mode-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Mingguan</button>
+            <button data-mode="monthly" class="period-mode-btn px-3 py-1 rounded-lg text-xs font-semibold bg-strava text-white transition">Bulanan</button>
+            <button data-mode="yearly" class="period-mode-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Tahunan</button>
+          </div>
         </div>
-        <div id="admin-gender-debug" class="text-[11px] text-slate-300 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 hidden"></div>
-      </div>
-    </div>
-  </div>
 
-  <!-- Main Content Container -->
-  <main class="flex-1 w-full max-w-6xl mx-auto px-4 pt-4 pb-10">
-
-    <!-- ================= TAB 1: DASHBOARD ================= -->
-    <section id="tab-dashboard" class="tab-panel space-y-5">
-
-      <!-- Filter Bulan & Urutkan -->
-      <div class="glass-card rounded-2xl p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-            <i class="fa-regular fa-calendar mr-1 text-strava"></i> Filter Bulan
-          </label>
-          <select id="filter-month" class="w-full bg-slate-900 border border-slate-700/80 text-white text-sm font-medium rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-strava">
-            <option value="ALL">Semua Bulan</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-            <i class="fa-solid fa-arrow-down-wide-short mr-1 text-emerald-400"></i> Urutkan Berdasarkan
-          </label>
-          <select id="filter-sort" class="w-full bg-slate-900 border border-slate-700/80 text-white text-sm font-medium rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <option value="distance">Total Jarak (km)</option>
-            <option value="sessions">Jumlah Lari / Sesi</option>
-            <option value="fastestPace">Fastest Pace (tercepat)</option>
-            <option value="avgPace">Rata-rata Pace (tercepat)</option>
-          </select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label id="filter-period-label" for="filter-month" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              <i class="fa-regular fa-calendar mr-1 text-strava"></i> Filter Bulan
+            </label>
+            <select id="filter-month" class="w-full bg-slate-900 border border-slate-700/80 text-white text-sm font-medium rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-strava">
+              <option value="ALL">Semua Bulan</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              <i class="fa-solid fa-arrow-down-wide-short mr-1 text-emerald-400"></i> Urutkan Berdasarkan
+            </label>
+            <select id="filter-sort" class="w-full bg-slate-900 border border-slate-700/80 text-white text-sm font-medium rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="distance">Total Jarak (km)</option>
+              <option value="sessions">Jumlah Lari / Sesi</option>
+              <option value="fastestPace">Fastest Pace (tercepat)</option>
+              <option value="avgPace">Rata-rata Pace (tercepat)</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -385,7 +385,10 @@
       sheetUrl: DEFAULT_SHEET_URL,
       membersMap: {}, // { lowerName: "Laki-laki" | "Perempuan" }
       runs: [...DEMO_RUNS],
+      periodMode: "monthly", // 'weekly' | 'monthly' | 'yearly'
       selectedMonth: "2026-12",
+      selectedWeek: "ALL",
+      selectedYear: "2026",
       sortBy: "distance",
       genderFilter: "ALL",
       searchQuery: "",
@@ -442,6 +445,127 @@
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
       }
       return "";
+    }
+
+    function parseDateObj(dateStr) {
+      if (!dateStr) return null;
+      const s = String(dateStr).trim();
+      const iso = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (iso) return new Date(parseInt(iso[1], 10), parseInt(iso[2], 10) - 1, parseInt(iso[3], 10));
+      const dmy = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (dmy) return new Date(parseInt(dmy[3], 10), parseInt(dmy[2], 10) - 1, parseInt(dmy[1], 10));
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function parseYearKey(dateStr) {
+      const d = parseDateObj(dateStr);
+      return d ? String(d.getFullYear()) : "";
+    }
+
+    function getWeekRangeInfo(dateStr) {
+      const d = parseDateObj(dateStr);
+      if (!d) return null;
+      const day = d.getDay(); // 0=Minggu, 1=Senin
+      const diffToMonday = (day === 0 ? -6 : 1 - day);
+      const start = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diffToMonday);
+      const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+      const fmt = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      const fmtLabel = (dt) => dt.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+      return {
+        key: `${fmt(start)}_${fmt(end)}`,
+        label: `${fmtLabel(start)} – ${fmtLabel(end)}`,
+        startMs: start.getTime()
+      };
+    }
+
+    function getAvailableWeeks() {
+      const map = {};
+      state.runs.forEach(r => {
+        const info = getWeekRangeInfo(r.date);
+        if (info && !map[info.key]) map[info.key] = info;
+      });
+      return Object.values(map).sort((a, b) => b.startMs - a.startMs);
+    }
+
+    function getAvailableYears() {
+      const set = new Set(["2025", "2026"]);
+      state.runs.forEach(r => {
+        const y = parseYearKey(r.date);
+        if (y) set.add(y);
+      });
+      return Array.from(set).sort((a, b) => b.localeCompare(a));
+    }
+
+    function getActivePeriodLabel() {
+      if (state.periodMode === "weekly") {
+        if (state.selectedWeek === "ALL") return "Semua Minggu";
+        const found = getAvailableWeeks().find(w => w.key === state.selectedWeek);
+        return found ? found.label : state.selectedWeek;
+      }
+      if (state.periodMode === "yearly") {
+        return state.selectedYear === "ALL" ? "Semua Tahun" : `Tahun ${state.selectedYear}`;
+      }
+      return getMonthLabel(state.selectedMonth);
+    }
+
+    function populatePeriodDropdown() {
+      const select = document.getElementById("filter-month");
+      const label = document.getElementById("filter-period-label");
+      select.innerHTML = "";
+
+      if (state.periodMode === "weekly") {
+        label.innerHTML = `<i class="fa-regular fa-calendar-week mr-1 text-strava"></i> Filter Minggu`;
+        const allOpt = document.createElement("option");
+        allOpt.value = "ALL";
+        allOpt.textContent = "Semua Minggu";
+        select.appendChild(allOpt);
+
+        const weeks = getAvailableWeeks();
+        weeks.forEach(w => {
+          const opt = document.createElement("option");
+          opt.value = w.key;
+          opt.textContent = w.label;
+          select.appendChild(opt);
+        });
+
+        if (state.selectedWeek === "ALL" && weeks.length > 0) {
+          state.selectedWeek = weeks[0].key;
+        }
+        select.value = state.selectedWeek;
+      } else if (state.periodMode === "yearly") {
+        label.innerHTML = `<i class="fa-regular fa-calendar mr-1 text-strava"></i> Filter Tahun`;
+        const allOpt = document.createElement("option");
+        allOpt.value = "ALL";
+        allOpt.textContent = "Semua Tahun";
+        select.appendChild(allOpt);
+
+        const years = getAvailableYears();
+        years.forEach(y => {
+          const opt = document.createElement("option");
+          opt.value = y;
+          opt.textContent = `Tahun ${y}`;
+          select.appendChild(opt);
+        });
+        if (state.selectedYear !== "ALL" && !years.includes(state.selectedYear)) {
+          state.selectedYear = years[0] || "ALL";
+        }
+        select.value = state.selectedYear;
+      } else {
+        label.innerHTML = `<i class="fa-regular fa-calendar mr-1 text-strava"></i> Filter Bulan`;
+        const allOpt = document.createElement("option");
+        allOpt.value = "ALL";
+        allOpt.textContent = "Semua Bulan";
+        select.appendChild(allOpt);
+
+        MONTH_OPTIONS.forEach(m => {
+          const opt = document.createElement("option");
+          opt.value = m.value;
+          opt.textContent = m.label;
+          select.appendChild(opt);
+        });
+        select.value = state.selectedMonth;
+      }
     }
 
     function getMonthLabel(val) {
@@ -533,16 +657,25 @@
     // 4. DATA COMPUTATION (KPI & LEADERBOARD)
     // =========================================================================
     function getFilteredData() {
-      // Gunakan fallback resmi jika mode Demo dan bulan Desember 2026
-      if (!state.isLive && state.selectedMonth === "2026-12") {
+      // Gunakan fallback resmi jika mode Demo, mode Bulanan, dan bulan Desember 2026
+      if (!state.isLive && state.periodMode === "monthly" && state.selectedMonth === "2026-12") {
         return {
           kpi: { ...DEMO_DEC_2026_KPI },
           leaderboard: DEMO_DEC_2026_LEADERBOARD.map(item => ({ ...item }))
         };
       }
 
-      // Hitung dinamis dari state.runs
+      // Hitung dinamis dari state.runs sesuai mode periode (Mingguan / Bulanan / Tahunan)
       const filteredRuns = state.runs.filter(r => {
+        if (state.periodMode === "weekly") {
+          if (state.selectedWeek === "ALL") return true;
+          const info = getWeekRangeInfo(r.date);
+          return info ? info.key === state.selectedWeek : false;
+        }
+        if (state.periodMode === "yearly") {
+          if (state.selectedYear === "ALL") return true;
+          return parseYearKey(r.date) === state.selectedYear;
+        }
         if (state.selectedMonth === "ALL") return true;
         return parseMonthKey(r.date) === state.selectedMonth;
       });
@@ -696,7 +829,7 @@
 
       const genderLabel = state.genderFilter === "ALL" ? "" : ` • ${state.genderFilter}`;
       document.getElementById("leaderboard-count").textContent = `Menampilkan ${filtered.length} pelari${genderLabel}`;
-      document.getElementById("chart-period-badge").textContent = `${getMonthLabel(state.selectedMonth)}${genderLabel}`;
+      document.getElementById("chart-period-badge").textContent = `${getActivePeriodLabel()}${genderLabel}`;
       // Mobile Cards
       const mobileEl = document.getElementById("leaderboard-mobile");
       if (filtered.length === 0) {
@@ -1326,15 +1459,7 @@
     // 8. INITIALIZATION
     // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
-      // Populate Month Dropdown
       const monthSelect = document.getElementById("filter-month");
-      MONTH_OPTIONS.forEach(m => {
-        const opt = document.createElement("option");
-        opt.value = m.value;
-        opt.textContent = m.label;
-        if (m.value === "2026-12") opt.selected = true;
-        monthSelect.appendChild(opt);
-      });
 
       // Load saved localStorage data if available
       try {
@@ -1353,9 +1478,32 @@
         // Ignore storage error
       }
 
+      // Isi dropdown periode awal (default: Bulanan)
+      populatePeriodDropdown();
+
+      // Bind Period Mode (Mingguan / Bulanan / Tahunan)
+      document.querySelectorAll(".period-mode-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.periodMode = btn.dataset.mode;
+          document.querySelectorAll(".period-mode-btn").forEach(b => {
+            b.className = b === btn
+              ? "period-mode-btn px-3 py-1 rounded-lg text-xs font-semibold bg-strava text-white transition"
+              : "period-mode-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition";
+          });
+          populatePeriodDropdown();
+          renderAll();
+        });
+      });
+
       // Bind Dashboard filters
       monthSelect.addEventListener("change", (e) => {
-        state.selectedMonth = e.target.value;
+        if (state.periodMode === "weekly") {
+          state.selectedWeek = e.target.value;
+        } else if (state.periodMode === "yearly") {
+          state.selectedYear = e.target.value;
+        } else {
+          state.selectedMonth = e.target.value;
+        }
         renderAll();
       });
 
