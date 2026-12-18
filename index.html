@@ -151,6 +151,16 @@
         <div class="pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
           <span id="admin-sync-info">Status: Data Demo</span>
           <button onclick="logoutAdmin()" class="text-rose-400 hover:text-rose-300 font-semibold inline-flex items-center gap-1">
+            <i class="fa-solid fa-right-from-bracket"></i> Kunci
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-4 sm:py-6 space-y-4 sm:space-y-5">
+    <section class="space-y-4 sm:space-y-5">
       <!-- Filter Periode (Mingguan / Bulanan / Tahunan) & Urutkan -->
       <div class="glass-card rounded-2xl p-3.5 sm:p-4 space-y-3">
         <!-- Segmented Pill Tipe Periode -->
@@ -166,13 +176,23 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label id="filter-period-label" for="filter-month" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-              <i class="fa-regular fa-calendar mr-1 text-strava"></i> Filter Bulan
-            </label>
-            <select id="filter-month" class="w-full bg-slate-900 border border-slate-700/80 text-white text-sm font-medium rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-strava">
-              <option value="ALL">Semua Bulan</option>
-            </select>
+          <div class="space-y-2.5">
+            <!-- Pilihan Bulan khusus saat Mode Mingguan aktif -->
+            <div id="weekly-month-wrapper" class="hidden">
+              <label for="filter-weekly-month" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                <i class="fa-regular fa-calendar mr-1 text-strava"></i> Pilih Bulan (Mingguan)
+              </label>
+              <select id="filter-weekly-month" class="w-full bg-slate-900 border border-slate-700/80 text-white text-sm font-medium rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-strava">
+              </select>
+            </div>
+            <div>
+              <label id="filter-period-label" for="filter-month" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                <i class="fa-regular fa-calendar mr-1 text-strava"></i> Filter Bulan
+              </label>
+              <select id="filter-month" class="w-full bg-slate-900 border border-slate-700/80 text-white text-sm font-medium rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-strava">
+                <option value="ALL">Semua Bulan</option>
+              </select>
+            </div>
           </div>
           <div>
             <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
@@ -478,8 +498,22 @@
         startMs: start.getTime()
       };
     }
-
-    function getAvailableWeeks() {
+    function getAvailableWeeks(monthFilter = null) {
+      if (monthFilter && monthFilter !== "ALL") {
+        const parts = monthFilter.split("-");
+        const year = parseInt(parts[0], 10);
+        const monthIdx = parseInt(parts[1], 10) - 1; // 0-11
+        if (!isNaN(year) && !isNaN(monthIdx)) {
+          const map = {};
+          const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+          for (let day = 1; day <= daysInMonth; day++) {
+            const isoStr = `${year}-${String(monthIdx + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+            const info = getWeekRangeInfo(isoStr);
+            if (info && !map[info.key]) map[info.key] = info;
+          }
+          return Object.values(map).sort((a, b) => a.startMs - b.startMs);
+        }
+      }
       const map = {};
       state.runs.forEach(r => {
         const info = getWeekRangeInfo(r.date);
@@ -499,8 +533,10 @@
 
     function getActivePeriodLabel() {
       if (state.periodMode === "weekly") {
-        if (state.selectedWeek === "ALL") return "Semua Minggu";
-        const found = getAvailableWeeks().find(w => w.key === state.selectedWeek);
+        if (state.selectedWeek === "ALL") {
+          return state.selectedMonth === "ALL" ? "Semua Minggu" : `Semua Minggu (${getMonthLabel(state.selectedMonth)})`;
+        }
+        const found = getAvailableWeeks(state.selectedMonth).find(w => w.key === state.selectedWeek);
         return found ? found.label : state.selectedWeek;
       }
       if (state.periodMode === "yearly") {
@@ -512,16 +548,29 @@
     function populatePeriodDropdown() {
       const select = document.getElementById("filter-month");
       const label = document.getElementById("filter-period-label");
+      const weeklyMonthWrapper = document.getElementById("weekly-month-wrapper");
+      const weeklyMonthSelect = document.getElementById("filter-weekly-month");
       select.innerHTML = "";
 
       if (state.periodMode === "weekly") {
-        label.innerHTML = `<i class="fa-regular fa-calendar-week mr-1 text-strava"></i> Filter Minggu`;
+        weeklyMonthWrapper.classList.remove("hidden");
+        weeklyMonthSelect.innerHTML = "";
+        MONTH_OPTIONS.forEach(m => {
+          const opt = document.createElement("option");
+          opt.value = m.value;
+          opt.textContent = m.label;
+          weeklyMonthSelect.appendChild(opt);
+        });
+        if (state.selectedMonth === "ALL") state.selectedMonth = "2026-12";
+        weeklyMonthSelect.value = state.selectedMonth;
+
+        label.innerHTML = `<i class="fa-regular fa-calendar-week mr-1 text-strava"></i> Filter Minggu (${getMonthLabel(state.selectedMonth)})`;
         const allOpt = document.createElement("option");
         allOpt.value = "ALL";
-        allOpt.textContent = "Semua Minggu";
+        allOpt.textContent = `Semua Minggu (${getMonthLabel(state.selectedMonth)})`;
         select.appendChild(allOpt);
 
-        const weeks = getAvailableWeeks();
+        const weeks = getAvailableWeeks(state.selectedMonth);
         weeks.forEach(w => {
           const opt = document.createElement("option");
           opt.value = w.key;
@@ -529,11 +578,13 @@
           select.appendChild(opt);
         });
 
-        if (state.selectedWeek === "ALL" && weeks.length > 0) {
-          state.selectedWeek = weeks[0].key;
+        const validKeys = weeks.map(w => w.key);
+        if (state.selectedWeek !== "ALL" && !validKeys.includes(state.selectedWeek)) {
+          state.selectedWeek = weeks.length > 0 ? weeks[0].key : "ALL";
         }
         select.value = state.selectedWeek;
       } else if (state.periodMode === "yearly") {
+        weeklyMonthWrapper.classList.add("hidden");
         label.innerHTML = `<i class="fa-regular fa-calendar mr-1 text-strava"></i> Filter Tahun`;
         const allOpt = document.createElement("option");
         allOpt.value = "ALL";
@@ -552,6 +603,7 @@
         }
         select.value = state.selectedYear;
       } else {
+        weeklyMonthWrapper.classList.add("hidden");
         label.innerHTML = `<i class="fa-regular fa-calendar mr-1 text-strava"></i> Filter Bulan`;
         const allOpt = document.createElement("option");
         allOpt.value = "ALL";
@@ -668,6 +720,7 @@
       // Hitung dinamis dari state.runs sesuai mode periode (Mingguan / Bulanan / Tahunan)
       const filteredRuns = state.runs.filter(r => {
         if (state.periodMode === "weekly") {
+          if (state.selectedMonth !== "ALL" && parseMonthKey(r.date) !== state.selectedMonth) return false;
           if (state.selectedWeek === "ALL") return true;
           const info = getWeekRangeInfo(r.date);
           return info ? info.key === state.selectedWeek : false;
@@ -1493,6 +1546,14 @@
           populatePeriodDropdown();
           renderAll();
         });
+      });
+
+      // Bind pilihan bulan khusus mode Mingguan
+      document.getElementById("filter-weekly-month").addEventListener("change", (e) => {
+        state.selectedMonth = e.target.value;
+        state.selectedWeek = "ALL";
+        populatePeriodDropdown();
+        renderAll();
       });
 
       // Bind Dashboard filters
