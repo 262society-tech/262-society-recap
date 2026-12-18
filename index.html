@@ -452,12 +452,18 @@
     function parseRunsRows(rows) {
       if (!rows || rows.length < 2) return [];
       const header = rows[0].map(h => String(h || '').trim().toLowerCase());
-      let nameI = header.findIndex(h => h.includes('athlete') || h.includes('nama') || h.includes('name'));
+      let nameI = header.findIndex(h =>
+        (h.includes('nama') || h === 'name' || h.includes('athlete_name') || h.includes('athlete name') || h === 'athlete') &&
+        !h.includes('url') && !h.includes('link') && !h.includes('id')
+      );
       let dateI = header.findIndex(h => h.includes('date') || h.includes('tanggal') || h.includes('start'));
       let distI = header.findIndex(h => h === 'distance' || h.includes('jarak'));
       let paceI = header.findIndex((h, idx) => idx !== distI && (h.includes('estpace') || h.includes('pace') || h === 'distance'));
 
-      if (nameI < 0) nameI = 4;
+      // Fallback aman: jika kolom yang terpilih berisi URL '/athletes/', paksa ke kolom E (index 4)
+      if (nameI < 0 || String(rows[1][nameI] || '').includes('/athletes/')) {
+        nameI = 4;
+      }
       if (dateI < 0) dateI = 5;
       if (distI < 0) distI = 6;
       if (paceI < 0) paceI = 7;
