@@ -2,19 +2,18 @@
 <html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Recap Lari Komunitas</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -23,19 +22,6 @@
           fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
             strava: '#FC4C02',
-            'strava-dark': '#D93E00',
-            emerald: {
-              400: '#34D399',
-              500: '#10B981',
-              600: '#059669'
-            },
-            slatebg: {
-              950: '#0B0F19',
-              900: '#111827',
-              850: '#161F33',
-              800: '#1E293B',
-              700: '#334155'
-            }
           }
         }
       }
@@ -43,162 +29,94 @@
   </script>
   <style>
     body {
-      background-color: #0B0F19;
-      color: #F8FAFC;
+      background-color: #0b1120;
+      color: #f8fafc;
       font-family: 'Inter', sans-serif;
     }
     .glass-card {
-      background: rgba(17, 24, 39, 0.85);
+      background: rgba(15, 23, 42, 0.85);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(51, 65, 85, 0.6);
+      border: 1px solid rgba(51, 65, 85, 0.65);
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- Toast Notification -->
-  <div id="toast" class="hidden">
-    <i id="toast-icon" class="fa-solid fa-circle-info"></i>
-    <span id="toast-msg"></span>
-  </div>
+<body class="min-h-screen antialiased selection:bg-strava/30 selection:text-white">
 
   <!-- Top Header -->
   <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-strava to-orange-600 flex items-center justify-center shadow-lg shadow-orange-500/20 shrink-0">
-          <i class="fa-solid fa-person-running text-white text-xl"></i>
+    <div class="max-w-6xl mx-auto px-4 py-3 sm:py-3.5 flex items-center justify-between gap-2.5 sm:gap-4">
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <!-- Logo Kiri: 1.png -->
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-900/80 border border-slate-700/80 flex items-center justify-center shadow-lg overflow-hidden shrink-0">
+          <img src="1.png" alt="Logo Kiri" class="w-full h-full object-contain p-1" onerror="this.onerror=null;this.parentElement.innerHTML='<i class=\'fa-solid fa-person-running text-strava text-xl\'></i>';" />
         </div>
-        <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">Recap Lari Komunitas</h1>
-          <div class="flex items-center gap-2 mt-0.5">
-            <span id="db-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25">
+        <div class="min-w-0 flex-1">
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight truncate">Recap Lari Komunitas</h1>
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
+            <span id="db-status-badge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25 shrink-0">
               <span id="db-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
               <span id="db-status-text">Data Demo</span>
             </span>
-            <span id="last-sync-text" class="text-[11px] text-slate-400 hidden sm:inline truncate"></span>
+            <span id="last-sync-text" class="text-xs text-slate-300 leading-snug font-medium"></span>
           </div>
         </div>
       </div>
 
-      <!-- Tombol Panel Admin (Dilindungi Password) -->
-      <button onclick="openAdminModal()" id="header-admin-btn" class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-100 text-xs sm:text-sm font-semibold border border-slate-700/80 transition">
-        <i class="fa-solid fa-shield-halved text-strava"></i>
-        <span>Admin</span>
-      </button>
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Logo Kanan: 2.png -->
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-slate-900/80 border border-slate-700/80 flex items-center justify-center shadow-lg overflow-hidden shrink-0">
+          <img src="2.png" alt="Logo Kanan" class="w-full h-full object-contain p-1" onerror="this.onerror=null;this.style.display='none';" />
+        </div>
+
+        <!-- Tombol Panel Admin (Kecil, Ikon Saja) -->
+        <button onclick="openAdminModal()" id="header-admin-btn" title="Admin Database" aria-label="Admin Database" class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 inline-flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-strava border border-slate-700/80 transition shadow-md">
+          <i class="fa-solid fa-shield-halved text-sm sm:text-base"></i>
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- Modal Admin (Password + Link Database & Sync) -->
-  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md glass-card rounded-3xl border border-slate-700/80 shadow-2xl overflow-hidden">
-      <!-- Modal Header -->
-      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-strava/15 text-strava flex items-center justify-center">
-            <i class="fa-solid fa-lock text-sm"></i>
-          </div>
-          <div>
-            <h3 class="text-sm font-bold text-white">Panel Admin Database</h3>
-            <p class="text-[11px] text-slate-400">Kelola link Google Sheet & Sinkronisasi</p>
-          </div>
-        </div>
-        <button onclick="closeAdminModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <!-- View 1: Form Password -->
-      <div id="admin-login-view" class="p-5 space-y-4">
-        <div>
-          <label for="admin-password-input" class="block text-xs font-semibold text-slate-300 mb-1.5">Masukkan Password Admin</label>
-          <div class="relative">
-            <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input id="admin-password-input" type="password" placeholder="Password..." class="w-full bg-slate-900 border border-slate-700/80 text-white text-sm rounded-xl pl-9 pr-10 py-2.5 focus:outline-none focus:ring-2 focus:ring-strava" />
-            <button type="button" onclick="toggleAdminPassword()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
-              <i id="admin-pw-eye" class="fa-regular fa-eye"></i>
-            </button>
-          </div>
-          <p id="admin-login-error" class="hidden text-xs text-rose-400 mt-1.5 font-medium">Password salah. Silakan coba lagi.</p>
-        </div>
-        <button onclick="verifyAdminPassword()" class="w-full py-2.5 rounded-xl bg-strava hover:bg-strava-dark active:scale-[0.98] text-white text-sm font-bold shadow-lg shadow-orange-500/20 transition">
-          Masuk ke Panel Admin
-        </button>
-      </div>
-
-      <!-- View 2: Panel Pengaturan Link & Sync -->
-      <div id="admin-panel-view" class="hidden p-5 space-y-4">
-        <div>
-          <label for="admin-sheet-url" class="block text-xs font-semibold text-slate-300 mb-1.5">
-            <i class="fa-brands fa-google-drive mr-1 text-emerald-400"></i> Link / ID Google Sheet
-          </label>
-          <input id="admin-sheet-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full bg-slate-900 border border-slate-700/80 text-white text-xs sm:text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
-            Pastikan akses Google Sheet disetel ke <span class="text-slate-200 font-semibold">Siapa saja yang memiliki link dapat melihat (Viewer)</span>.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-          <button onclick="saveAndSyncFromAdmin()" id="admin-sync-btn" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition">
-            <i id="admin-sync-icon" class="fa-solid fa-arrows-rotate"></i>
-            <span>Simpan & Sync DB</span>
-          </button>
-          <button onclick="resetToDemoData()" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700 transition">
-            Reset ke Data Demo
-          </button>
-        </div>
-
-        <div class="pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
-          <span id="admin-sync-info">Status: Data Demo</span>
-          <button onclick="logoutAdmin()" class="text-rose-400 hover:text-rose-300 font-semibold inline-flex items-center gap-1">
-            <i class="fa-solid fa-right-from-bracket"></i> Kunci
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-4 sm:py-6 space-y-4 sm:space-y-5">
-    <section class="space-y-4 sm:space-y-5">
+  <main class="max-w-6xl mx-auto px-4 py-5 sm:py-6 space-y-5 sm:space-y-6 pb-16">
+    <section id="dashboard-view" class="space-y-5 sm:space-y-6">
+
       <!-- Filter Periode (Mingguan / Bulanan / Tahunan) & Urutkan -->
-      <div class="glass-card rounded-2xl p-3.5 sm:p-4 space-y-3">
-        <!-- Segmented Pill Tipe Periode -->
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            <i class="fa-regular fa-calendar-days mr-1 text-strava"></i> Mode Periode
+      <div class="glass-card rounded-2xl p-4 space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <span class="text-xs sm:text-[11px] font-semibold uppercase tracking-wider text-slate-300 sm:text-slate-400">
+            <i class="fa-regular fa-calendar-days mr-1.5 text-strava"></i> Mode Periode
           </span>
-          <div id="period-mode-pills" class="inline-flex bg-slate-900 p-1 rounded-xl border border-slate-700/80 gap-0.5">
-            <button data-mode="weekly" class="period-mode-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Mingguan</button>
-            <button data-mode="monthly" class="period-mode-btn px-3 py-1 rounded-lg text-xs font-semibold bg-strava text-white transition">Bulanan</button>
-            <button data-mode="yearly" class="period-mode-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Tahunan</button>
+          <div id="period-mode-pills" class="grid grid-cols-3 sm:inline-flex bg-slate-900 p-1 rounded-xl border border-slate-700/80 gap-1 w-full sm:w-auto">
+            <button data-mode="weekly" class="period-mode-btn px-3 py-2 sm:py-1 rounded-lg text-sm sm:text-xs font-semibold text-slate-400 hover:text-white transition">Mingguan</button>
+            <button data-mode="monthly" class="period-mode-btn px-3 py-2 sm:py-1 rounded-lg text-sm sm:text-xs font-semibold bg-strava text-white transition">Bulanan</button>
+            <button data-mode="yearly" class="period-mode-btn px-3 py-2 sm:py-1 rounded-lg text-sm sm:text-xs font-semibold text-slate-400 hover:text-white transition">Tahunan</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="space-y-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-3">
+          <div class="space-y-3 sm:space-y-2.5">
             <!-- Pilihan Bulan khusus saat Mode Mingguan aktif -->
             <div id="weekly-month-wrapper" class="hidden">
-              <label for="filter-weekly-month" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label for="filter-weekly-month" class="block text-xs sm:text-[11px] font-semibold uppercase tracking-wider text-slate-300 sm:text-slate-400 mb-1.5">
                 <i class="fa-regular fa-calendar mr-1 text-strava"></i> Pilih Bulan (Mingguan)
               </label>
-              <select id="filter-weekly-month" class="w-full bg-slate-900 border border-slate-700/80 text-white text-sm font-medium rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-strava">
+              <select id="filter-weekly-month" class="w-full bg-slate-900 border border-slate-700/80 text-white text-base sm:text-sm font-medium rounded-xl px-3.5 py-3 sm:py-2.5 focus:outline-none focus:ring-2 focus:ring-strava">
               </select>
             </div>
             <div>
-              <label id="filter-period-label" for="filter-month" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label id="filter-period-label" for="filter-month" class="block text-xs sm:text-[11px] font-semibold uppercase tracking-wider text-slate-300 sm:text-slate-400 mb-1.5">
                 <i class="fa-regular fa-calendar mr-1 text-strava"></i> Filter Bulan
               </label>
-              <select id="filter-month" class="w-full bg-slate-900 border border-slate-700/80 text-white text-sm font-medium rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-strava">
+              <select id="filter-month" class="w-full bg-slate-900 border border-slate-700/80 text-white text-base sm:text-sm font-medium rounded-xl px-3.5 py-3 sm:py-2.5 focus:outline-none focus:ring-2 focus:ring-strava">
                 <option value="ALL">Semua Bulan</option>
               </select>
             </div>
           </div>
           <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label for="filter-sort" class="block text-xs sm:text-[11px] font-semibold uppercase tracking-wider text-slate-300 sm:text-slate-400 mb-1.5">
               <i class="fa-solid fa-arrow-down-wide-short mr-1 text-emerald-400"></i> Urutkan Berdasarkan
             </label>
-            <select id="filter-sort" class="w-full bg-slate-900 border border-slate-700/80 text-white text-sm font-medium rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <select id="filter-sort" class="w-full bg-slate-900 border border-slate-700/80 text-white text-base sm:text-sm font-medium rounded-xl px-3.5 py-3 sm:py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="distance">Total Jarak (km)</option>
               <option value="sessions">Jumlah Lari / Sesi</option>
               <option value="fastestPace">Fastest Pace (tercepat)</option>
@@ -208,1435 +126,824 @@
         </div>
       </div>
 
-      <!-- 4 Kartu KPI (Grid 2x2 di Android, 4 kolom di Desktop) -->
+      <!-- 4 Kartu KPI -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <!-- Total Jarak -->
         <div class="glass-card rounded-2xl p-4 relative overflow-hidden">
           <div class="absolute -right-4 -top-4 w-16 h-16 bg-strava/10 rounded-full blur-xl"></div>
           <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] sm:text-xs font-semibold text-slate-400">Total Jarak</span>
+            <span class="text-xs font-semibold text-slate-300 sm:text-slate-400">Total Jarak</span>
             <span class="w-8 h-8 rounded-xl bg-strava/15 text-strava flex items-center justify-center text-sm">
               <i class="fa-solid fa-route"></i>
             </span>
           </div>
-          <div id="kpi-distance" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">1.678,70</div>
-          <div class="text-[11px] text-slate-400 mt-0.5 font-medium">kilometer (km)</div>
+          <div id="kpi-distance" class="text-2xl font-extrabold text-white tracking-tight">0,00</div>
+          <div class="text-xs sm:text-[11px] text-slate-400 mt-1 font-medium">kilometer (km)</div>
         </div>
 
-        <!-- Total Sesi -->
         <div class="glass-card rounded-2xl p-4 relative overflow-hidden">
           <div class="absolute -right-4 -top-4 w-16 h-16 bg-emerald-500/10 rounded-full blur-xl"></div>
           <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] sm:text-xs font-semibold text-slate-400">Total Sesi Lari</span>
+            <span class="text-xs font-semibold text-slate-300 sm:text-slate-400">Total Sesi Lari</span>
             <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-sm">
               <i class="fa-solid fa-fire"></i>
             </span>
           </div>
-          <div id="kpi-sessions" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">281</div>
-          <div class="text-[11px] text-slate-400 mt-0.5 font-medium">aktivitas tercatat</div>
+          <div id="kpi-sessions" class="text-2xl font-extrabold text-white tracking-tight">0</div>
+          <div class="text-xs sm:text-[11px] text-slate-400 mt-1 font-medium">aktivitas tercatat</div>
         </div>
 
-        <!-- Pelari Aktif -->
         <div class="glass-card rounded-2xl p-4 relative overflow-hidden">
           <div class="absolute -right-4 -top-4 w-16 h-16 bg-sky-500/10 rounded-full blur-xl"></div>
           <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] sm:text-xs font-semibold text-slate-400">Pelari Aktif</span>
+            <span class="text-xs font-semibold text-slate-300 sm:text-slate-400">Pelari Aktif</span>
             <span class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center text-sm">
               <i class="fa-solid fa-users"></i>
             </span>
           </div>
-          <div id="kpi-runners" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">47</div>
-          <div class="text-[11px] text-slate-400 mt-0.5 font-medium">anggota berpartisipasi</div>
+          <div id="kpi-runners" class="text-2xl font-extrabold text-white tracking-tight">0</div>
+          <div class="text-xs sm:text-[11px] text-slate-400 mt-1 font-medium">anggota berpartisipasi</div>
         </div>
 
-        <!-- Rata-rata Pace -->
         <div class="glass-card rounded-2xl p-4 relative overflow-hidden">
           <div class="absolute -right-4 -top-4 w-16 h-16 bg-purple-500/10 rounded-full blur-xl"></div>
           <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] sm:text-xs font-semibold text-slate-400">Rata-rata Pace</span>
+            <span class="text-xs font-semibold text-slate-300 sm:text-slate-400">Rata-rata Pace</span>
             <span class="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center text-sm">
               <i class="fa-solid fa-gauge-high"></i>
             </span>
           </div>
-          <div id="kpi-pace" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">7,60</div>
-          <div class="text-[11px] text-slate-400 mt-0.5 font-medium">menit / km</div>
+          <div id="kpi-pace" class="text-2xl font-extrabold text-white tracking-tight">0,00</div>
+          <div class="text-xs sm:text-[11px] text-slate-400 mt-1 font-medium">menit / km</div>
         </div>
       </div>
 
-      <!-- Grafik Top 5 Pelari -->
+      <!-- Chart Top 5 Pelari -->
       <div class="glass-card rounded-2xl p-4 sm:p-5">
-        <div class="flex items-center justify-between mb-3">
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
               <i class="fa-solid fa-chart-column text-strava"></i> Top 5 Pelari
             </h2>
             <p id="chart-subtitle" class="text-xs text-slate-400 mt-0.5">Berdasarkan Total Jarak (km)</p>
           </div>
-          <span id="chart-period-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Desember 2026</span>
+          <span id="chart-period-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700/80">
+            Desember 2026
+          </span>
         </div>
-        <div class="relative h-56 sm:h-64 w-full">
-          <canvas id="top5Chart"></canvas>
+        <div class="relative h-64 sm:h-72 w-full">
+          <canvas id="topChart"></canvas>
         </div>
       </div>
 
-      <!-- Search & Gender Filter + Leaderboard -->
+      <!-- Leaderboard -->
       <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
               <i class="fa-solid fa-trophy text-amber-400"></i> Leaderboard Pelari
             </h2>
-            <p id="leaderboard-count" class="text-xs text-slate-400 mt-0.5">Menampilkan 15 pelari</p>
+            <p id="leaderboard-subtitle" class="text-xs text-slate-400 mt-0.5">Menampilkan 0 pelari</p>
           </div>
 
-          <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-            <!-- Pencarian -->
+          <div class="flex flex-col sm:flex-row gap-2.5 sm:gap-2 w-full lg:w-auto">
             <div class="relative flex-1 sm:w-56">
-              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input id="search-runner" type="text" placeholder="Cari nama pelari..." class="w-full bg-slate-900 border border-slate-700/80 text-white text-sm rounded-xl pl-9 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-strava" />
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm sm:text-xs"></i>
+              <input id="search-runner" type="text" placeholder="Cari nama pelari..." class="w-full bg-slate-900 border border-slate-700/80 text-white text-base sm:text-sm rounded-xl pl-10 sm:pl-9 pr-3 py-2.5 sm:py-2 focus:outline-none focus:ring-2 focus:ring-strava" />
             </div>
-            <!-- Filter Gender (Segmented Pill) -->
-            <div id="dashboard-gender-pills" class="inline-flex flex-wrap bg-slate-900 p-1 rounded-xl border border-slate-700/80 shrink-0 gap-0.5">
-              <button data-gender="ALL" class="gender-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold bg-strava text-white transition">Semua</button>
-              <button data-gender="Laki-laki" class="gender-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Laki-laki</button>
-              <button data-gender="Perempuan" class="gender-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Perempuan</button>
-              <button data-gender="Belum Terdata" class="gender-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Belum Terdata</button>
+            <div id="dashboard-gender-pills" class="grid grid-cols-2 sm:inline-flex bg-slate-900 p-1 rounded-xl border border-slate-700/80 shrink-0 gap-1 sm:gap-0.5">
+              <button data-gender="ALL" class="gender-btn px-3 py-2 sm:py-1.5 rounded-lg text-sm sm:text-xs font-semibold bg-strava text-white transition">Semua</button>
+              <button data-gender="Laki-laki" class="gender-btn px-3 py-2 sm:py-1.5 rounded-lg text-sm sm:text-xs font-semibold text-slate-400 hover:text-white transition">Laki-laki</button>
+              <button data-gender="Perempuan" class="gender-btn px-3 py-2 sm:py-1.5 rounded-lg text-sm sm:text-xs font-semibold text-slate-400 hover:text-white transition">Perempuan</button>
+              <button data-gender="Belum Terdata" class="gender-btn px-3 py-2 sm:py-1.5 rounded-lg text-sm sm:text-xs font-semibold text-slate-400 hover:text-white transition">Belum Terdata</button>
             </div>
           </div>
         </div>
 
-        <!-- Mobile Card List Leaderboard -->
-        <div id="leaderboard-mobile" class="md:hidden space-y-2.5"></div>
+        <!-- Mobile Card List -->
+        <div id="leaderboard-mobile" class="md:hidden space-y-3"></div>
 
-        <!-- Desktop Table Leaderboard -->
-        <div class="hidden md:block overflow-x-auto rounded-xl border border-slate-800">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-900/90 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
-                <th class="py-3 px-4 w-16 text-center">Rank</th>
+        <!-- Desktop Table -->
+        <div class="hidden md:block overflow-x-auto rounded-xl border border-slate-800/80">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-900/90 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
+              <tr>
+                <th class="py-3 px-4 w-20 text-center">Rank</th>
                 <th class="py-3 px-4">Nama Pelari</th>
                 <th class="py-3 px-4">Gender</th>
                 <th class="py-3 px-4 text-right">Total Jarak</th>
-                <th class="py-3 px-4 text-right">Sesi</th>
+                <th class="py-3 px-4 text-center">Sesi</th>
                 <th class="py-3 px-4 text-right">Fastest Pace</th>
                 <th class="py-3 px-4 text-right">Avg Pace</th>
               </tr>
             </thead>
-            <tbody id="leaderboard-desktop" class="divide-y divide-slate-800/70 text-sm"></tbody>
+            <tbody id="leaderboard-desktop" class="divide-y divide-slate-800/60"></tbody>
           </table>
         </div>
       </div>
     </section>
   </main>
 
-  <script>
-    // =========================================================================
-    // 1. DATA FALLBACK REAL (Desember 2026 & Sampel Data Lari Nov 2025 - Des 2026)
-    // =========================================================================
-    const DEFAULT_SHEET_URL = "https://docs.google.com/spreadsheets/d/1WRzxaLZ4rn-CeLC91wdIH6ZHGOTaxi1fCSlOyJKuopQ/edit";
-    const STORAGE_KEY = "recap_lari_komunitas_v1";
-    const ADMIN_PASSWORD = "Runners123";
-    let isAdminUnlocked = false;
-    const MONTH_OPTIONS = [
-      { value: "2025-11", label: "November 2025" },
-      { value: "2025-12", label: "Desember 2025" },
-      { value: "2026-01", label: "Januari 2026" },
-      { value: "2026-02", label: "Februari 2026" },
-      { value: "2026-03", label: "Maret 2026" },
-      { value: "2026-04", label: "April 2026" },
-      { value: "2026-05", label: "Mei 2026" },
-      { value: "2026-06", label: "Juni 2026" },
-      { value: "2026-07", label: "Juli 2026" },
-      { value: "2026-08", label: "Agustus 2026" },
-      { value: "2026-09", label: "September 2026" },
-      { value: "2026-10", label: "Oktober 2026" },
-      { value: "2026-11", label: "November 2026" },
-      { value: "2026-12", label: "Desember 2026" }
-    ];
-
-    // Fallback Leaderboard resmi Desember 2026 (Laki-laki Top 10 + Perempuan Top 5)
-    const DEMO_DEC_2026_KPI = {
-      totalDistance: 1678.70,
-      totalSessions: 281,
-      activeRunners: 47,
-      avgPace: 7.60
-    };
-
-    const DEMO_DEC_2026_LEADERBOARD = [
-      { name: "Shanggabuana Shamaradewa", gender: "Laki-laki", distance: 135.42, sessions: 16, fastestPace: 4.30, avgPace: 6.68 },
-      { name: "Juli Ansori", gender: "Laki-laki", distance: 101.61, sessions: 17, fastestPace: 5.12, avgPace: 6.68 },
-      { name: "Reza Fauzan annas", gender: "Laki-laki", distance: 98.12, sessions: 22, fastestPace: 3.82, avgPace: 7.91 },
-      { name: "Diki 90", gender: "Laki-laki", distance: 95.43, sessions: 10, fastestPace: 6.04, avgPace: 6.89 },
-      { name: "ahyani 10", gender: "Laki-laki", distance: 75.23, sessions: 15, fastestPace: 3.48, avgPace: 4.77 },
-      { name: "Gilang Ramadhan", gender: "Laki-laki", distance: 70.81, sessions: 14, fastestPace: 5.99, avgPace: 6.89 },
-      { name: "muhammad choirudi", gender: "Laki-laki", distance: 68.56, sessions: 7, fastestPace: 4.98, avgPace: 6.48 },
-      { name: "Chingnan _", gender: "Laki-laki", distance: 62.67, sessions: 6, fastestPace: 6.74, avgPace: 10.87 },
-      { name: "Salim -", gender: "Laki-laki", distance: 60.13, sessions: 3, fastestPace: 7.52, avgPace: 14.10 },
-      { name: "indra setiawan", gender: "Laki-laki", distance: 58.18, sessions: 5, fastestPace: 6.88, avgPace: 8.60 },
-      { name: "Sinta Indriani", gender: "Perempuan", distance: 37.60, sessions: 7, fastestPace: 8.40, avgPace: 10.96 },
-      { name: "Sinta RM", gender: "Perempuan", distance: 29.00, sessions: 21, fastestPace: 5.85, avgPace: 7.41 },
-      { name: "Alfaniza _", gender: "Perempuan", distance: 20.00, sessions: 3, fastestPace: 5.90, avgPace: 6.56 },
-      { name: "Melisa Letare", gender: "Perempuan", distance: 8.40, sessions: 2, fastestPace: 7.95, avgPace: 8.32 },
-      { name: "Alfhira Mutiara", gender: "Perempuan", distance: 8.20, sessions: 2, fastestPace: 9.80, avgPace: 10.78 }
-    ];
-
-    const DEMO_RUNS = [
-      { name: "Shanggabuana Shamaradewa", title: "Morning Long Run GBK", date: "2026-12-16", distance: 12.40, duration: "01:18:10", pace: 6.30, speed: 9.52, gender: "Laki-laki" },
-      { name: "Juli Ansori", title: "Easy Recovery Run", date: "2026-12-15", distance: 6.50, duration: "00:42:54", pace: 6.60, speed: 9.09, gender: "Laki-laki" },
-      { name: "Reza Fauzan annas", title: "Tempo Run Pagi", date: "2026-12-14", distance: 8.20, duration: "00:41:50", pace: 5.10, speed: 11.76, gender: "Laki-laki" },
-      { name: "Sinta RM", title: "Afternoon Jogging Serang", date: "2026-12-14", distance: 5.00, duration: "00:36:30", pace: 7.30, speed: 8.22, gender: "Perempuan" },
-      { name: "ahyani 10", title: "Interval Track Session", date: "2026-12-12", distance: 7.00, duration: "00:31:30", pace: 4.50, speed: 13.33, gender: "Laki-laki" },
-      { name: "Gilang Ramadhan", title: "Sunday Morning Run", date: "2026-12-08", distance: 10.02, duration: "01:08:40", pace: 6.85, speed: 8.76, gender: "Laki-laki" },
-      { name: "muhammad choirudi", title: "Base Building 8K", date: "2026-12-05", distance: 8.10, duration: "00:51:02", pace: 6.30, speed: 9.52, gender: "Laki-laki" },
-      { name: "Chingnan _", title: "Trail Jogging Santai", date: "2026-12-03", distance: 11.20, duration: "01:58:10", pace: 10.55, speed: 5.69, gender: "Laki-laki" },
-      { name: "indra setiawan", title: "Lari Sore Komplek", date: "2026-11-28", distance: 6.20, duration: "00:52:40", pace: 8.49, speed: 7.07, gender: "Laki-laki" },
-      { name: "Muhammad Fauzan", title: "Evening Run 5K", date: "2026-11-25", distance: 5.15, duration: "00:35:01", pace: 6.80, speed: 8.82, gender: "Laki-laki" },
-      { name: "Adhi Pratama", title: "Weekend Endurance", date: "2026-11-21", distance: 10.50, duration: "01:12:15", pace: 6.88, speed: 8.72, gender: "Laki-laki" },
-      { name: "Azhar Dion Bahrudin", title: "Steady State Run", date: "2026-11-18", distance: 7.40, duration: "00:50:19", pace: 6.80, speed: 8.82, gender: "Laki-laki" },
-      { name: "Dian Afrianti", title: "Morning Walk & Jog", date: "2026-11-12", distance: 4.50, duration: "00:38:15", pace: 8.50, speed: 7.06, gender: "Perempuan" }
-    ];
-
-    // =========================================================================
-    // 2. APPLICATION STATE
-    // =========================================================================
-    let state = {
-      isLive: false,
-      lastSync: null,
-      sheetUrl: DEFAULT_SHEET_URL,
-      membersMap: {}, // { lowerName: "Laki-laki" | "Perempuan" }
-      runs: [...DEMO_RUNS],
-      periodMode: "monthly", // 'weekly' | 'monthly' | 'yearly'
-      selectedMonth: "2026-12",
-      selectedWeek: "ALL",
-      selectedYear: "2026",
-      sortBy: "distance",
-      genderFilter: "ALL",
-      searchQuery: "",
-      runsSearchQuery: "",
-      runsGenderFilter: "ALL",
-      storyMode: "recap" // 'recap' | 'sessions'
-    };
-
-    let top5ChartInstance = null;
-
-    // =========================================================================
-    // 3. PARSING & FORMATTING HELPERS (FORMAT INDONESIA)
-    // =========================================================================
-    function parseIDNumber(val) {
-      if (val === null || val === undefined) return 0;
-      if (typeof val === "number") return isNaN(val) ? 0 : val;
-      let s = String(val).trim().replace(/\s+/g, "").replace(/km|mnt|menit/gi, "");
-      if (!s) return 0;
-      // Handle format 1.678,70 -> 1678.70
-      if (s.includes(",") && s.includes(".")) {
-        s = s.replace(/\./g, "").replace(",", ".");
-      } else if (s.includes(",")) {
-        s = s.replace(",", ".");
-      }
-      const num = parseFloat(s);
-      return isNaN(num) ? 0 : num;
-    }
-
-    function formatIDNumber(num, decimals = 2) {
-      const n = Number(num) || 0;
-      return n.toLocaleString("id-ID", {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals
-      });
-    }
-
-    function extractSheetId(input) {
-      const trimmed = (input || "").trim();
-      const match = trimmed.match(/\/d\/([a-zA-Z0-9-_]+)/);
-      return match ? match[1] : trimmed;
-    }
-
-    function parseMonthKey(dateStr) {
-      if (!dateStr) return "";
-      const s = String(dateStr).trim();
-      // ISO yyyy-mm-dd
-      const iso = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
-      if (iso) return `${iso[1]}-${iso[2].padStart(2, "0")}`;
-      // dd/mm/yyyy
-      const dmy = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
-      if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, "0")}`;
-      const d = new Date(s);
-      if (!isNaN(d.getTime())) {
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-      }
-      return "";
-    }
-
-    function parseDateObj(dateStr) {
-      if (!dateStr) return null;
-      const s = String(dateStr).trim();
-      const iso = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
-      if (iso) return new Date(parseInt(iso[1], 10), parseInt(iso[2], 10) - 1, parseInt(iso[3], 10));
-      const dmy = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
-      if (dmy) return new Date(parseInt(dmy[3], 10), parseInt(dmy[2], 10) - 1, parseInt(dmy[1], 10));
-      const d = new Date(s);
-      return isNaN(d.getTime()) ? null : d;
-    }
-
-    function parseYearKey(dateStr) {
-      const d = parseDateObj(dateStr);
-      return d ? String(d.getFullYear()) : "";
-    }
-
-    function getWeekRangeInfo(dateStr) {
-      const d = parseDateObj(dateStr);
-      if (!d) return null;
-      const day = d.getDay(); // 0=Minggu, 1=Senin
-      const diffToMonday = (day === 0 ? -6 : 1 - day);
-      const start = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diffToMonday);
-      const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
-      const fmt = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
-      const fmtLabel = (dt) => dt.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
-      return {
-        key: `${fmt(start)}_${fmt(end)}`,
-        label: `${fmtLabel(start)} – ${fmtLabel(end)}`,
-        startMs: start.getTime()
-      };
-    }
-    function getAvailableWeeks(monthFilter = null) {
-      if (monthFilter && monthFilter !== "ALL") {
-        const parts = monthFilter.split("-");
-        const year = parseInt(parts[0], 10);
-        const monthIdx = parseInt(parts[1], 10) - 1; // 0-11
-        if (!isNaN(year) && !isNaN(monthIdx)) {
-          const map = {};
-          const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
-          for (let day = 1; day <= daysInMonth; day++) {
-            const isoStr = `${year}-${String(monthIdx + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-            const info = getWeekRangeInfo(isoStr);
-            if (info && !map[info.key]) map[info.key] = info;
-          }
-          return Object.values(map).sort((a, b) => a.startMs - b.startMs);
-        }
-      }
-      const map = {};
-      state.runs.forEach(r => {
-        const info = getWeekRangeInfo(r.date);
-        if (info && !map[info.key]) map[info.key] = info;
-      });
-      return Object.values(map).sort((a, b) => b.startMs - a.startMs);
-    }
-
-    function getAvailableYears() {
-      const set = new Set(["2025", "2026"]);
-      state.runs.forEach(r => {
-        const y = parseYearKey(r.date);
-        if (y) set.add(y);
-      });
-      return Array.from(set).sort((a, b) => b.localeCompare(a));
-    }
-
-    function getActivePeriodLabel() {
-      if (state.periodMode === "weekly") {
-        if (state.selectedWeek === "ALL") {
-          return state.selectedMonth === "ALL" ? "Semua Minggu" : `Semua Minggu (${getMonthLabel(state.selectedMonth)})`;
-        }
-        const found = getAvailableWeeks(state.selectedMonth).find(w => w.key === state.selectedWeek);
-        return found ? found.label : state.selectedWeek;
-      }
-      if (state.periodMode === "yearly") {
-        return state.selectedYear === "ALL" ? "Semua Tahun" : `Tahun ${state.selectedYear}`;
-      }
-      return getMonthLabel(state.selectedMonth);
-    }
-
-    function populatePeriodDropdown() {
-      const select = document.getElementById("filter-month");
-      const label = document.getElementById("filter-period-label");
-      const weeklyMonthWrapper = document.getElementById("weekly-month-wrapper");
-      const weeklyMonthSelect = document.getElementById("filter-weekly-month");
-      select.innerHTML = "";
-
-      if (state.periodMode === "weekly") {
-        weeklyMonthWrapper.classList.remove("hidden");
-        weeklyMonthSelect.innerHTML = "";
-        MONTH_OPTIONS.forEach(m => {
-          const opt = document.createElement("option");
-          opt.value = m.value;
-          opt.textContent = m.label;
-          weeklyMonthSelect.appendChild(opt);
-        });
-        if (state.selectedMonth === "ALL") state.selectedMonth = "2026-12";
-        weeklyMonthSelect.value = state.selectedMonth;
-
-        label.innerHTML = `<i class="fa-regular fa-calendar-week mr-1 text-strava"></i> Filter Minggu (${getMonthLabel(state.selectedMonth)})`;
-        const allOpt = document.createElement("option");
-        allOpt.value = "ALL";
-        allOpt.textContent = `Semua Minggu (${getMonthLabel(state.selectedMonth)})`;
-        select.appendChild(allOpt);
-
-        const weeks = getAvailableWeeks(state.selectedMonth);
-        weeks.forEach(w => {
-          const opt = document.createElement("option");
-          opt.value = w.key;
-          opt.textContent = w.label;
-          select.appendChild(opt);
-        });
-
-        const validKeys = weeks.map(w => w.key);
-        if (state.selectedWeek !== "ALL" && !validKeys.includes(state.selectedWeek)) {
-          state.selectedWeek = weeks.length > 0 ? weeks[0].key : "ALL";
-        }
-        select.value = state.selectedWeek;
-      } else if (state.periodMode === "yearly") {
-        weeklyMonthWrapper.classList.add("hidden");
-        label.innerHTML = `<i class="fa-regular fa-calendar mr-1 text-strava"></i> Filter Tahun`;
-        const allOpt = document.createElement("option");
-        allOpt.value = "ALL";
-        allOpt.textContent = "Semua Tahun";
-        select.appendChild(allOpt);
-
-        const years = getAvailableYears();
-        years.forEach(y => {
-          const opt = document.createElement("option");
-          opt.value = y;
-          opt.textContent = `Tahun ${y}`;
-          select.appendChild(opt);
-        });
-        if (state.selectedYear !== "ALL" && !years.includes(state.selectedYear)) {
-          state.selectedYear = years[0] || "ALL";
-        }
-        select.value = state.selectedYear;
-      } else {
-        weeklyMonthWrapper.classList.add("hidden");
-        label.innerHTML = `<i class="fa-regular fa-calendar mr-1 text-strava"></i> Filter Bulan`;
-        const allOpt = document.createElement("option");
-        allOpt.value = "ALL";
-        allOpt.textContent = "Semua Bulan";
-        select.appendChild(allOpt);
-
-        MONTH_OPTIONS.forEach(m => {
-          const opt = document.createElement("option");
-          opt.value = m.value;
-          opt.textContent = m.label;
-          select.appendChild(opt);
-        });
-        select.value = state.selectedMonth;
-      }
-    }
-
-    function getMonthLabel(val) {
-      if (val === "ALL") return "Semua Bulan";
-      const found = MONTH_OPTIONS.find(m => m.value === val);
-      return found ? found.label : val;
-    }
-
-    function normalizeGender(raw) {
-      const g = String(raw || "").trim().toLowerCase();
-      if (!g || g === "-" || g === "unknown" || g === "belum terdata" || g === "n/a") {
-        return "Belum Terdata";
-      }
-      if (g.startsWith("p") || g.includes("perempuan") || g.includes("cewe") || g.includes("wanita") || g === "f" || g === "female") {
-        return "Perempuan";
-      }
-      if (g.startsWith("l") || g.includes("laki") || g.includes("cowo") || g.includes("pria") || g === "m" || g === "male") {
-        return "Laki-laki";
-      }
-      return "Belum Terdata";
-    }
-
-    // Robust CSV parser supporting quoted fields
-    function parseCSV(csvText) {
-      const rows = [];
-      let row = [];
-      let cell = "";
-      let inQuotes = false;
-
-      for (let i = 0; i < csvText.length; i++) {
-        const ch = csvText[i];
-        const next = csvText[i + 1];
-
-        if (ch === '"') {
-          if (inQuotes && next === '"') {
-            cell += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
-        } else if (ch === "," && !inQuotes) {
-          row.push(cell.trim());
-          cell = "";
-        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
-          if (ch === "\r" && next === "\n") i++;
-          row.push(cell.trim());
-          if (row.some(c => c !== "")) rows.push(row);
-          row = [];
-          cell = "";
-        } else {
-          cell += ch;
-        }
-      }
-      if (cell.length > 0 || row.length > 0) {
-        row.push(cell.trim());
-        if (row.some(c => c !== "")) rows.push(row);
-      }
-      return rows;
-    }
-
-    function showToast(msg, type = "info") {
-      const toast = document.getElementById("toast");
-      const icon = document.getElementById("toast-icon");
-      const msgEl = document.getElementById("toast-msg");
-
-      toast.className = "fixed top-4 left-1/2 -translate-x-1/2 z-[100] max-w-[92vw] sm:max-w-md w-full px-4 py-3 rounded-2xl shadow-2xl border text-sm font-medium flex items-center gap-3 transition-all duration-300";
-
-      if (type === "success") {
-        toast.classList.add("bg-emerald-950/95", "border-emerald-500/40", "text-emerald-200");
-        icon.className = "fa-solid fa-circle-check text-emerald-400 text-lg";
-      } else if (type === "error") {
-        toast.classList.add("bg-rose-950/95", "border-rose-500/40", "text-rose-200");
-        icon.className = "fa-solid fa-triangle-exclamation text-rose-400 text-lg";
-      } else {
-        toast.classList.add("bg-slate-900/95", "border-slate-700", "text-slate-100");
-        icon.className = "fa-solid fa-circle-info text-strava text-lg";
-      }
-
-      msgEl.textContent = msg;
-      toast.classList.remove("hidden");
-
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        toast.classList.add("hidden");
-      }, 3800);
-    }
-
-    // =========================================================================
-    // 4. DATA COMPUTATION (KPI & LEADERBOARD)
-    // =========================================================================
-    function getFilteredData() {
-      // Gunakan fallback resmi jika mode Demo, mode Bulanan, dan bulan Desember 2026
-      if (!state.isLive && state.periodMode === "monthly" && state.selectedMonth === "2026-12") {
-        return {
-          kpi: { ...DEMO_DEC_2026_KPI },
-          leaderboard: DEMO_DEC_2026_LEADERBOARD.map(item => ({ ...item }))
-        };
-      }
-
-      // Hitung dinamis dari state.runs sesuai mode periode (Mingguan / Bulanan / Tahunan)
-      const filteredRuns = state.runs.filter(r => {
-        if (state.periodMode === "weekly") {
-          if (state.selectedMonth !== "ALL" && parseMonthKey(r.date) !== state.selectedMonth) return false;
-          if (state.selectedWeek === "ALL") return true;
-          const info = getWeekRangeInfo(r.date);
-          return info ? info.key === state.selectedWeek : false;
-        }
-        if (state.periodMode === "yearly") {
-          if (state.selectedYear === "ALL") return true;
-          return parseYearKey(r.date) === state.selectedYear;
-        }
-        if (state.selectedMonth === "ALL") return true;
-        return parseMonthKey(r.date) === state.selectedMonth;
-      });
-
-      const byRunner = {};
-      let totalDistance = 0;
-      let paceSum = 0;
-      let paceCount = 0;
-
-      filteredRuns.forEach(r => {
-        const name = r.name || "Tanpa Nama";
-        const key = normalizeRunnerKey(name);
-        const gender = state.membersMap[key] || r.gender || "Belum Terdata";
-
-        if (!byRunner[key]) {
-          byRunner[key] = {
-            name,
-            gender,
-            distance: 0,
-            sessions: 0,
-            fastestPace: Infinity,
-            paceSum: 0,
-            paceCount: 0
-          };
-        }
-
-        byRunner[key].distance += r.distance;
-        byRunner[key].sessions += 1;
-        totalDistance += r.distance;
-
-        if (r.pace > 0 && r.pace < 30) {
-          byRunner[key].fastestPace = Math.min(byRunner[key].fastestPace, r.pace);
-          byRunner[key].paceSum += r.pace;
-          byRunner[key].paceCount += 1;
-          paceSum += r.pace;
-          paceCount += 1;
-        }
-      });
-
-      const leaderboard = Object.values(byRunner).map(r => ({
-        name: r.name,
-        gender: r.gender,
-        distance: Number(r.distance.toFixed(2)),
-        sessions: r.sessions,
-        fastestPace: r.fastestPace === Infinity ? 0 : Number(r.fastestPace.toFixed(2)),
-        avgPace: r.paceCount > 0 ? Number((r.paceSum / r.paceCount).toFixed(2)) : 0
-      }));
-
-      return {
-        kpi: {
-          totalDistance: Number(totalDistance.toFixed(2)),
-          totalSessions: filteredRuns.length,
-          activeRunners: leaderboard.length,
-          avgPace: paceCount > 0 ? Number((paceSum / paceCount).toFixed(2)) : 0
-        },
-        leaderboard
-      };
-    }
-
-    function sortLeaderboard(list, sortKey) {
-      const copy = [...list];
-      copy.sort((a, b) => {
-        if (sortKey === "sessions") return b.sessions - a.sessions || b.distance - a.distance;
-        if (sortKey === "fastestPace") {
-          const av = a.fastestPace > 0 ? a.fastestPace : 999;
-          const bv = b.fastestPace > 0 ? b.fastestPace : 999;
-          return av - bv;
-        }
-        if (sortKey === "avgPace") {
-          const av = a.avgPace > 0 ? a.avgPace : 999;
-          const bv = b.avgPace > 0 ? b.avgPace : 999;
-          return av - bv;
-        }
-        return b.distance - a.distance;
-      });
-      return copy;
-    }
-
-    // =========================================================================
-    // 5. RENDERING FUNCTIONS
-    // =========================================================================
-    function getLatestRunTimestampLabel() {
-      if (!state.runs || state.runs.length === 0) return "";
-      let latestMs = -1;
-      let latestRaw = "";
-
-      state.runs.forEach(r => {
-        if (!r.date) return;
-        const raw = String(r.date).trim();
-        let d = new Date(raw);
-        if (isNaN(d.getTime())) {
-          d = parseDateObj(raw);
-        }
-        if (d && !isNaN(d.getTime()) && d.getTime() > latestMs) {
-          latestMs = d.getTime();
-          latestRaw = raw;
-        }
-      });
-
-      if (latestMs < 0) return "";
-      const dt = new Date(latestMs);
-      const datePart = dt.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
-      const hasTime = latestRaw.includes("T") || /\d{1,2}:\d{2}/.test(latestRaw);
-      if (hasTime) {
-        const timePart = dt.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-        return `${datePart}, ${timePart}`;
-      }
-      return datePart;
-    }
-
-    function updateStatusBadge() {
-      const badge = document.getElementById("db-status-badge");
-      const dot = document.getElementById("db-status-dot");
-      const text = document.getElementById("db-status-text");
-      const syncText = document.getElementById("last-sync-text");
-
-      if (state.isLive) {
-        badge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25";
-        dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
-        text.textContent = "Live GSheet";
-      } else {
-        badge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25";
-        dot.className = "w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse";
-        text.textContent = "Data Demo";
-      }
-
-      const parts = [];
-      if (state.lastSync) {
-        parts.push(`Sync ${state.lastSync}`);
-      }
-      const latestRunLabel = getLatestRunTimestampLabel();
-      if (latestRunLabel) {
-        parts.push(`Last update data lari: ${latestRunLabel}`);
-      }
-      syncText.textContent = parts.length > 0 ? `• ${parts.join(" • ")}` : "";
-    }
-
-    function getRankBadge(rank) {
-      if (rank === 1) return `<span class="w-7 h-7 rounded-full bg-gradient-to-br from-amber-300 to-yellow-500 text-slate-950 font-black text-xs inline-flex items-center justify-center shadow">1</span>`;
-      if (rank === 2) return `<span class="w-7 h-7 rounded-full bg-gradient-to-br from-slate-200 to-slate-400 text-slate-950 font-black text-xs inline-flex items-center justify-center shadow">2</span>`;
-      if (rank === 3) return `<span class="w-7 h-7 rounded-full bg-gradient-to-br from-amber-600 to-orange-700 text-white font-black text-xs inline-flex items-center justify-center shadow">3</span>`;
-      return `<span class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 font-bold text-xs inline-flex items-center justify-center">${rank}</span>`;
-    }
-
-    function renderDashboard() {
-      const { kpi: baseKpi, leaderboard } = getFilteredData();
-
-      // Beri peringkat asli (sebelum filter gender) agar transparansi rank tetap terjaga
-      const rankedBase = sortLeaderboard(leaderboard, state.sortBy).map((item, idx) => ({
-        ...item,
-        originalRank: idx + 1
-      }));
-
-      // Filter by gender & search
-      const filtered = rankedBase.filter(item => {
-        if (state.genderFilter !== "ALL" && item.gender !== state.genderFilter) return false;
-        if (state.searchQuery && !item.name.toLowerCase().includes(state.searchQuery.toLowerCase())) return false;
-        return true;
-      });
-
-      // Hitung ulang KPI sesuai filter gender aktif (jika ALL, gunakan baseKpi resmi/penuh)
-      let activeKpi = baseKpi;
-      if (state.genderFilter !== "ALL") {
-        const genderPool = rankedBase.filter(item => item.gender === state.genderFilter);
-        const totalDist = genderPool.reduce((acc, r) => acc + (Number(r.distance) || 0), 0);
-        const totalSess = genderPool.reduce((acc, r) => acc + (Number(r.sessions) || 0), 0);
-        const paceItems = genderPool.filter(r => r.avgPace > 0);
-        const avgPaceVal = paceItems.length > 0
-          ? paceItems.reduce((acc, r) => acc + r.avgPace, 0) / paceItems.length
-          : 0;
-        activeKpi = {
-          totalDistance: Number(totalDist.toFixed(2)),
-          totalSessions: totalSess,
-          activeRunners: genderPool.length,
-          avgPace: Number(avgPaceVal.toFixed(2))
-        };
-      }
-
-      // KPI Cards
-      document.getElementById("kpi-distance").textContent = formatIDNumber(activeKpi.totalDistance, 2);
-      document.getElementById("kpi-sessions").textContent = activeKpi.totalSessions.toLocaleString("id-ID");
-      document.getElementById("kpi-runners").textContent = activeKpi.activeRunners.toLocaleString("id-ID");
-      document.getElementById("kpi-pace").textContent = formatIDNumber(activeKpi.avgPace, 2);
-
-      const genderLabel = state.genderFilter === "ALL" ? "" : ` • ${state.genderFilter}`;
-      document.getElementById("leaderboard-count").textContent = `Menampilkan ${filtered.length} pelari${genderLabel}`;
-      document.getElementById("chart-period-badge").textContent = `${getActivePeriodLabel()}${genderLabel}`;
-      // Mobile Cards
-      const mobileEl = document.getElementById("leaderboard-mobile");
-      if (filtered.length === 0) {
-        mobileEl.innerHTML = `<div class="text-center py-8 text-sm text-slate-400">Tidak ada data pelari yang sesuai filter.</div>`;
-      } else {
-        mobileEl.innerHTML = filtered.map((r, i) => {
-          const genderBadge = r.gender === "Perempuan"
-            ? "bg-pink-500/15 text-pink-300"
-            : r.gender === "Belum Terdata"
-              ? "bg-slate-700/60 text-slate-300"
-              : "bg-sky-500/15 text-sky-300";
-          const rankSub = state.genderFilter !== "ALL" && r.originalRank !== (i + 1)
-            ? `<span class="text-[10px] text-slate-500 font-medium">#${r.originalRank}</span>`
-            : "";
-          return `
-          <div class="rounded-2xl bg-slate-900/90 border border-slate-800/90 p-3.5 flex items-center gap-3">
-            <div class="shrink-0 flex flex-col items-center gap-0.5">${getRankBadge(i + 1)}${rankSub}</div>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-2">
-                <h3 class="font-bold text-sm text-white truncate">${r.name}</h3>
-                <span class="text-[10px] px-1.5 py-0.5 rounded-md font-semibold ${genderBadge}">${r.gender === 'Perempuan' ? 'P' : (r.gender === 'Belum Terdata' ? '?' : 'L')}</span>
-              </div>
-              <div class="grid grid-cols-3 gap-2 mt-2 text-[11px]">
-                <div>
-                  <span class="text-slate-500 block">Sesi</span>
-                  <span class="font-bold text-slate-200">${r.sessions}x</span>
-                </div>
-                <div>
-                  <span class="text-slate-500 block">Fastest</span>
-                  <span class="font-bold text-emerald-400">${formatIDNumber(r.fastestPace)}</span>
-                </div>
-                <div>
-                  <span class="text-slate-500 block">Avg Pace</span>
-                  <span class="font-bold text-slate-200">${formatIDNumber(r.avgPace)}</span>
-                </div>
-              </div>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="text-base font-extrabold text-strava leading-none">${formatIDNumber(r.distance)}</div>
-              <div class="text-[10px] text-slate-400 font-semibold mt-1">km</div>
-            </div>
-          </div>
-        `;
-        }).join("");
-      }
-
-      // Desktop Table
-      const desktopEl = document.getElementById("leaderboard-desktop");
-      if (filtered.length === 0) {
-        desktopEl.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data pelari yang sesuai filter.</td></tr>`;
-      } else {
-        desktopEl.innerHTML = filtered.map((r, i) => {
-          const genderBadge = r.gender === "Perempuan"
-            ? "bg-pink-500/15 text-pink-300"
-            : r.gender === "Belum Terdata"
-              ? "bg-slate-700/60 text-slate-300"
-              : "bg-sky-500/15 text-sky-300";
-          const rankNote = state.genderFilter !== "ALL" && r.originalRank !== (i + 1)
-            ? `<div class="text-[10px] text-slate-500 mt-0.5">Asli #${r.originalRank}</div>`
-            : "";
-          return `
-          <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-3 px-4 text-center">${getRankBadge(i + 1)}${rankNote}</td>
-            <td class="py-3 px-4 font-bold text-white">${r.name}</td>
-            <td class="py-3 px-4">
-              <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold ${genderBadge}">${r.gender}</span>
-            </td>
-            <td class="py-3 px-4 text-right font-extrabold text-strava">${formatIDNumber(r.distance)} km</td>
-            <td class="py-3 px-4 text-right font-semibold text-slate-200">${r.sessions}</td>
-            <td class="py-3 px-4 text-right font-semibold text-emerald-400">${formatIDNumber(r.fastestPace)}</td>
-            <td class="py-3 px-4 text-right font-semibold text-slate-300">${formatIDNumber(r.avgPace)}</td>
-          </tr>
-        `;
-        }).join("");
-      }
-
-      renderTop5Chart(filtered.slice(0, 5));
-    }
-
-    function renderTop5Chart(top5) {
-      const ctx = document.getElementById("top5Chart").getContext("2d");
-      if (top5ChartInstance) top5ChartInstance.destroy();
-
-      const labels = top5.map(r => r.name.length > 14 ? r.name.slice(0, 14) + "…" : r.name);
-      const dataVals = top5.map(r => {
-        if (state.sortBy === "sessions") return r.sessions;
-        if (state.sortBy === "fastestPace") return r.fastestPace;
-        if (state.sortBy === "avgPace") return r.avgPace;
-        return r.distance;
-      });
-
-      const barColor = state.sortBy === "distance" ? "#FC4C02" : "#10B981";
-
-      top5ChartInstance = new Chart(ctx, {
-        type: "bar",
-        data: {
-          labels,
-          datasets: [{
-            label: state.sortBy === "distance" ? "Total Jarak (km)" : (state.sortBy === "sessions" ? "Jumlah Sesi" : "Pace (mnt/km)"),
-            data: dataVals,
-            backgroundColor: barColor,
-            borderRadius: 10,
-            maxBarThickness: 44
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: "#0F172A",
-              titleColor: "#F8FAFC",
-              bodyColor: "#E2E8F0",
-              borderColor: "#334155",
-              borderWidth: 1,
-              padding: 10
-            }
-          },
-          scales: {
-            x: {
-              ticks: { color: "#CBD5E1", font: { size: 11, weight: "600" } },
-              grid: { display: false }
-            },
-            y: {
-              ticks: { color: "#94A3B8", font: { size: 11 } },
-              grid: { color: "rgba(148, 163, 184, 0.12)" }
-            }
-          }
-        }
-      });
-    }
-
-    function renderStoryIG() {
-      const { kpi, leaderboard } = getFilteredData();
-      document.getElementById("story-period").textContent = getMonthLabel(state.selectedMonth);
-
-      const body = document.getElementById("story-dynamic-body");
-      const men = leaderboard.filter(r => r.gender === "Laki-laki");
-      const women = leaderboard.filter(r => r.gender === "Perempuan");
-
-      if (state.storyMode === "recap") {
-        document.getElementById("story-title").textContent = "RUNNING RECAP";
-        document.getElementById("story-subtitle").textContent = "Statistik & Top Jarak Komunitas";
-
-        const topMen = sortLeaderboard(men, "distance").slice(0, 5);
-        const topWomen = sortLeaderboard(women, "distance").slice(0, 5);
-
-        body.innerHTML = `
-          <!-- 4 KPI Mini Grid -->
-          <div class="grid grid-cols-2 gap-2">
-            <div class="rounded-xl bg-white/5 border border-white/10 p-2.5 text-center">
-              <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Total Jarak</div>
-              <div class="text-base font-black text-strava">${formatIDNumber(kpi.totalDistance, 2)} <span class="text-[10px] font-semibold text-white">km</span></div>
-            </div>
-            <div class="rounded-xl bg-white/5 border border-white/10 p-2.5 text-center">
-              <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Total Sesi</div>
-              <div class="text-base font-black text-emerald-400">${kpi.totalSessions}</div>
-            </div>
-            <div class="rounded-xl bg-white/5 border border-white/10 p-2.5 text-center">
-              <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Pelari Aktif</div>
-              <div class="text-base font-black text-white">${kpi.activeRunners}</div>
-            </div>
-            <div class="rounded-xl bg-white/5 border border-white/10 p-2.5 text-center">
-              <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Avg Pace</div>
-              <div class="text-base font-black text-sky-300">${formatIDNumber(kpi.avgPace, 2)}</div>
-            </div>
-          </div>
-
-          <!-- Top Runners Cowo -->
-          <div class="rounded-2xl bg-slate-900/75 border border-white/10 p-3">
-            <div class="text-[11px] font-extrabold text-amber-400 tracking-wide mb-2">🏆 TOP RUNNERS — COWO</div>
-            <div class="space-y-1.5">
-              ${topMen.map((r, i) => `
-                <div class="flex items-center justify-between text-[11px]">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="w-4 text-center font-black ${i === 0 ? 'text-amber-400' : 'text-slate-400'}">${i + 1}</span>
-                    <span class="font-semibold text-white truncate">${r.name}</span>
-                  </div>
-                  <span class="font-extrabold text-strava shrink-0 ml-2">${formatIDNumber(r.distance)} km</span>
-                </div>
-              `).join("") || `<div class="text-[11px] text-slate-500">Belum ada data</div>`}
-            </div>
-          </div>
-
-          <!-- Top Runners Cewe -->
-          <div class="rounded-2xl bg-slate-900/75 border border-white/10 p-3">
-            <div class="text-[11px] font-extrabold text-pink-400 tracking-wide mb-2">🏆 TOP RUNNERS — CEWE</div>
-            <div class="space-y-1.5">
-              ${topWomen.map((r, i) => `
-                <div class="flex items-center justify-between text-[11px]">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="w-4 text-center font-black ${i === 0 ? 'text-pink-400' : 'text-slate-400'}">${i + 1}</span>
-                    <span class="font-semibold text-white truncate">${r.name}</span>
-                  </div>
-                  <span class="font-extrabold text-emerald-400 shrink-0 ml-2">${formatIDNumber(r.distance)} km</span>
-                </div>
-              `).join("") || `<div class="text-[11px] text-slate-500">Belum ada data</div>`}
-            </div>
-          </div>
-        `;
-      } else {
-        document.getElementById("story-title").textContent = "MOST ACTIVE RUNNERS";
-        document.getElementById("story-subtitle").textContent = "Konsistensi & Jumlah Sesi Terbanyak";
-
-        const topMenS = sortLeaderboard(men, "sessions").slice(0, 5);
-        const topWomenS = sortLeaderboard(women, "sessions").slice(0, 5);
-
-        body.innerHTML = `
-          <div class="rounded-2xl bg-slate-900/75 border border-white/10 p-3.5">
-            <div class="text-[11px] font-extrabold text-strava tracking-wide mb-2.5">🔥 COWO — SESI TERBANYAK</div>
-            <div class="space-y-2">
-              ${topMenS.map((r, i) => `
-                <div class="flex items-center justify-between text-xs">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="w-5 h-5 rounded-full bg-white/10 text-[10px] font-black flex items-center justify-center ${i === 0 ? 'text-amber-300' : 'text-slate-300'}">${i + 1}</span>
-                    <span class="font-semibold text-white truncate">${r.name}</span>
-                  </div>
-                  <span class="font-extrabold text-emerald-400 shrink-0 ml-2">${r.sessions} sesi</span>
-                </div>
-              `).join("") || `<div class="text-xs text-slate-500">Belum ada data</div>`}
-            </div>
-          </div>
-
-          <div class="rounded-2xl bg-slate-900/75 border border-white/10 p-3.5">
-            <div class="text-[11px] font-extrabold text-pink-400 tracking-wide mb-2.5">🔥 CEWE — SESI TERBANYAK</div>
-            <div class="space-y-2">
-              ${topWomenS.map((r, i) => `
-                <div class="flex items-center justify-between text-xs">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="w-5 h-5 rounded-full bg-white/10 text-[10px] font-black flex items-center justify-center ${i === 0 ? 'text-pink-300' : 'text-slate-300'}">${i + 1}</span>
-                    <span class="font-semibold text-white truncate">${r.name}</span>
-                  </div>
-                  <span class="font-extrabold text-strava shrink-0 ml-2">${r.sessions} sesi</span>
-                </div>
-              `).join("") || `<div class="text-xs text-slate-500">Belum ada data</div>`}
-            </div>
-          </div>
-        `;
-      }
-    }
-
-    function renderRunsList() {
-      const q = state.runsSearchQuery.toLowerCase();
-      const filtered = state.runs.filter(r => {
-        const resolvedGender = state.membersMap[(r.name || "").toLowerCase()] || r.gender || "Belum Terdata";
-        if (state.runsGenderFilter !== "ALL" && resolvedGender !== state.runsGenderFilter) return false;
-        if (!q) return true;
-        return (r.name || "").toLowerCase().includes(q) || (r.title || "").toLowerCase().includes(q);
-      });
-
-      const gNote = state.runsGenderFilter === "ALL" ? "" : ` (${state.runsGenderFilter})`;
-      document.getElementById("runs-count").textContent = `Menampilkan ${filtered.length} aktivitas lari${gNote}`;
-
-      const container = document.getElementById("runs-list");
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="col-span-full text-center py-10 text-sm text-slate-400 glass-card rounded-2xl">Tidak ada riwayat lari ditemukan.</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.slice(0, 60).map(r => {
-        const resolvedGender = state.membersMap[(r.name || "").toLowerCase()] || r.gender || "Belum Terdata";
-        const gPill = resolvedGender === "Perempuan"
-          ? "bg-pink-500/15 text-pink-300"
-          : resolvedGender === "Belum Terdata"
-            ? "bg-slate-700/60 text-slate-300"
-            : "bg-sky-500/15 text-sky-300";
-        return `
-        <div class="glass-card rounded-2xl p-4 space-y-2.5 hover:border-slate-600/80 transition">
-          <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-semibold text-strava truncate">${r.name}</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded-md font-semibold ${gPill}">${resolvedGender === 'Perempuan' ? 'P' : (resolvedGender === 'Belum Terdata' ? '?' : 'L')}</span>
-              </div>
-              <h3 class="text-sm font-bold text-white truncate mt-0.5">${r.title || "Aktivitas Lari"}</h3>
-            </div>
-            <span class="text-[11px] font-medium text-slate-400 shrink-0">${r.date || "-"}</span>
-          </div>
-          <div class="grid grid-cols-4 gap-2 pt-2 border-t border-slate-800 text-center">
-            <div>
-              <div class="text-[10px] text-slate-500">Jarak</div>
-              <div class="text-xs font-extrabold text-white">${formatIDNumber(r.distance)} km</div>
-            </div>
-            <div>
-              <div class="text-[10px] text-slate-500">Durasi</div>
-              <div class="text-xs font-bold text-slate-200">${r.duration || "-"}</div>
-            </div>
-            <div>
-              <div class="text-[10px] text-slate-500">Pace</div>
-              <div class="text-xs font-bold text-emerald-400">${formatIDNumber(r.pace)}</div>
-            </div>
-            <div>
-              <div class="text-[10px] text-slate-500">Speed</div>
-              <div class="text-xs font-bold text-sky-300">${formatIDNumber(r.speed || (r.pace > 0 ? 60 / r.pace : 0))}</div>
-            </div>
+  <!-- Modal Admin Database -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl w-full max-w-lg p-5 sm:p-6 shadow-2xl border border-slate-700/80 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-strava/15 text-strava flex items-center justify-center">
+            <i class="fa-solid fa-database"></i>
+          </span>
+          <div>
+            <h3 class="text-base font-bold text-white">Admin Database</h3>
+            <p class="text-xs text-slate-400">Sinkronisasi Google Sheets</p>
           </div>
         </div>
-      `;
-      }).join("");
-    }
+        <button onclick="closeAdminModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
 
-    // =========================================================================
-    // 6. GOOGLE SHEETS DYNAMIC SYNC & CSV UPLOAD
-    // =========================================================================
+      <!-- Login Admin -->
+      <div id="admin-login-section" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Password Admin</label>
+          <input id="admin-password" type="password" placeholder="Masukkan password..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-strava" />
+        </div>
+        <p id="admin-login-error" class="text-xs text-rose-400 hidden"></p>
+        <button onclick="loginAdmin()" class="w-full bg-strava hover:bg-orange-600 text-white font-semibold py-2.5 rounded-xl text-sm transition">
+          Masuk Panel Admin
+        </button>
+      </div>
+
+      <!-- Panel Admin -->
+      <div id="admin-panel-section" class="hidden space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Google Sheet ID</label>
+          <input id="sheet-id-input" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-strava" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Tab Data Lari</label>
+            <input id="sheet-runs-tab" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-strava" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Tab Data Anggota</label>
+            <input id="sheet-members-tab" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-strava" />
+          </div>
+        </div>
+        <p id="admin-sync-msg" class="text-xs text-emerald-400 hidden"></p>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button onclick="saveAndSync()" id="btn-sync-db" class="flex-1 bg-strava hover:bg-orange-600 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition">
+            <i class="fa-solid fa-rotate mr-1.5"></i> Simpan &amp; Sync DB
+          </button>
+          <button onclick="resetToDemo()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-2.5 px-4 rounded-xl text-sm transition">
+            Reset Demo
+          </button>
+        </div>
+        <button onclick="logoutAdmin()" class="w-full text-xs text-slate-400 hover:text-white pt-1">
+          Keluar Admin
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    const STORAGE_KEY = 'recap_lari_komunitas_v2';
+    const ADMIN_PASS = 'Runners123';
+    const MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const MONTH_SHORT = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
+    const DEMO_MEMBERS = {
+      'shanggabuana shamaradewa': 'Laki-laki',
+      'reza fauzan annas': 'Laki-laki',
+      'gilang ramadhan': 'Laki-laki',
+      'sinta rm': 'Perempuan',
+      'fajri zajuli': 'Laki-laki',
+      'juli ansori': 'Laki-laki',
+      'diki 90': 'Laki-laki',
+      'ahyani 10': 'Perempuan'
+    };
+
+    const DEMO_RUNS = [
+      { name: 'Shanggabuana Shamaradewa', date: '2026-12-14T06:30:00', distance: 12.5, pace: 5.8 },
+      { name: 'Shanggabuana Shamaradewa', date: '2026-12-10T06:15:00', distance: 10.2, pace: 5.9 },
+      { name: 'Reza Fauzan annas', date: '2026-12-15T05:45:00', distance: 8.4, pace: 6.2 },
+      { name: 'Gilang Ramadhan', date: '2026-12-12T17:10:00', distance: 7.0, pace: 6.5 },
+      { name: 'Sinta RM', date: '2026-12-15T08:00:00', distance: 5.0, pace: 7.1 },
+      { name: 'Fajri Zajuli', date: '2026-12-15T14:20:00', distance: 5.13, pace: 6.25 }
+    ];
+
+    let state = {
+      sheetId: '18fK6W_7K1xX_DEFAULT_ID',
+      runsTab: 'Data_Lari',
+      membersTab: 'Data_Anggota',
+      source: 'demo',
+      lastSync: null,
+      runs: [...DEMO_RUNS],
+      membersMap: { ...DEMO_MEMBERS },
+      periodMode: 'monthly',
+      weeklyMonth: '2026-12',
+      periodValue: '2026-12',
+      sortBy: 'distance',
+      genderFilter: 'ALL',
+      search: ''
+    };
+
+    let chartInstance = null;
+
     function normalizeRunnerKey(name) {
-      return String(name || "")
-        .toLowerCase()
-        .replace(/\s+/g, " ")
-        .trim();
+      return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
     }
 
-    function parseMembersRows(rows) {
-      const map = {};
-      if (!rows || rows.length === 0) return map;
+    function formatIDNumber(num) {
+      const n = Number(num);
+      if (!isFinite(n)) return '0,00';
+      return n.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
 
-      for (let i = 0; i < rows.length; i++) {
-        const row = rows[i];
-        if (!row || row.length < 2) continue;
-
-        let foundGender = null;
-        let genderIdx = -1;
-
-        for (let c = 0; c < row.length; c++) {
-          const val = String(row[c] || "").trim().toLowerCase();
-          if (val === "laki-laki" || val === "perempuan" || val === "cowo" || val === "cewe" || val === "pria" || val === "wanita" || val === "l" || val === "p" || val === "male" || val === "female") {
-            foundGender = normalizeGender(row[c]);
-            genderIdx = c;
-            break;
-          }
+    function parseNumberID(val) {
+      if (val === null || val === undefined) return 0;
+      let s = String(val).trim();
+      if (!s) return 0;
+      s = s.replace(/\s+/g, '');
+      if (s.includes(',') && s.includes('.')) {
+        if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+          s = s.replace(/\./g, '').replace(',', '.');
+        } else {
+          s = s.replace(/,/g, '');
         }
-
-        if (!foundGender || foundGender === "Belum Terdata") continue;
-
-        let runnerName = "";
-        for (let c = 0; c < row.length; c++) {
-          if (c === genderIdx) continue;
-          const cell = String(row[c] || "").trim();
-          if (cell && cell.toLowerCase() !== "nama pelari" && cell.toLowerCase() !== "gender" && isNaN(Number(cell))) {
-            runnerName = cell;
-            break;
-          }
-        }
-
-        if (runnerName) {
-          map[normalizeRunnerKey(runnerName)] = foundGender;
-        }
+      } else if (s.includes(',')) {
+        s = s.replace(',', '.');
       }
-      return map;
+      const n = parseFloat(s);
+      return isFinite(n) ? n : 0;
     }
 
     function parsePaceValue(val) {
       if (val === null || val === undefined) return 0;
       const s = String(val).trim();
       if (!s) return 0;
-      // Format mm:ss (contoh: 7:09 -> 7.15 menit/km)
-      const mmss = s.match(/^(\d{1,2}):(\d{2})$/);
-      if (mmss) {
-        return parseInt(mmss[1], 10) + (parseInt(mmss[2], 10) / 60);
+      if (s.includes(':')) {
+        const parts = s.split(':').map(Number);
+        if (parts.length >= 2 && isFinite(parts[0]) && isFinite(parts[1])) {
+          const mins = parts.length === 3 ? parts[0] * 60 + parts[1] + parts[2] / 60 : parts[0] + parts[1] / 60;
+          return (mins > 0 && mins < 30) ? mins : 0;
+        }
       }
-      // Format hh:mm:ss
-      const hhmmss = s.match(/^(\d{1,2}):(\d{2}):(\d{2})$/);
-      if (hhmmss) {
-        return (parseInt(hhmmss[1], 10) * 60) + parseInt(hhmmss[2], 10) + (parseInt(hhmmss[3], 10) / 60);
+      const n = parseNumberID(s);
+      return (n > 0 && n < 30) ? n : 0;
+    }
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [], cur = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i], next = text[i + 1];
+        if (inQuotes) {
+          if (c === '"' && next === '"') { cur += '"'; i++; }
+          else if (c === '"') inQuotes = false;
+          else cur += c;
+        } else {
+          if (c === '"') inQuotes = true;
+          else if (c === ',') { row.push(cur); cur = ''; }
+          else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+          else if (c !== '\r') cur += c;
+        }
       }
-      return parseIDNumber(s);
+      if (cur.length || row.length) { row.push(cur); rows.push(row); }
+      return rows;
+    }
+
+    function parseMembersRows(rows) {
+      const map = {};
+      rows.forEach(r => {
+        if (!r || r.length < 2) return;
+        let gender = '', name = '';
+        for (let i = 0; i < r.length; i++) {
+          const cell = String(r[i] || '').trim();
+          const low = cell.toLowerCase();
+          if (low === 'laki-laki' || low === 'laki laki' || low === 'l' || low === 'pria') {
+            gender = 'Laki-laki';
+          } else if (low === 'perempuan' || low === 'p' || low === 'wanita') {
+            gender = 'Perempuan';
+          } else if (!name && cell.length > 1 && low !== 'nama' && low !== 'nama pelari' && low !== 'no' && isNaN(Number(cell))) {
+            name = cell;
+          }
+        }
+        if (name && gender) {
+          map[normalizeRunnerKey(name)] = gender;
+        }
+      });
+      return map;
     }
 
     function parseRunsRows(rows) {
-      const list = [];
-      if (!rows || rows.length < 2) return list;
+      if (!rows || rows.length < 2) return [];
+      const header = rows[0].map(h => String(h || '').trim().toLowerCase());
+      let nameI = header.findIndex(h => h.includes('athlete') || h.includes('nama') || h.includes('name'));
+      let dateI = header.findIndex(h => h.includes('date') || h.includes('tanggal') || h.includes('start'));
+      let distI = header.findIndex(h => h === 'distance' || h.includes('jarak'));
+      let paceI = header.findIndex((h, idx) => idx !== distI && (h.includes('estpace') || h.includes('pace') || h === 'distance'));
 
-      // Cari baris header (yang mengandung "athlete" atau "distance" atau "name")
-      let headerIdx = 0;
-      for (let i = 0; i < Math.min(rows.length, 5); i++) {
-        const line = rows[i].map(c => String(c || "").toLowerCase()).join(" ");
-        if (line.includes("distance") || line.includes("athlete") || line.includes("estpace")) {
-          headerIdx = i;
-          break;
-        }
-      }
+      if (nameI < 0) nameI = 4;
+      if (dateI < 0) dateI = 5;
+      if (distI < 0) distI = 6;
+      if (paceI < 0) paceI = 7;
 
-      const headers = rows[headerIdx].map(h => String(h || "").trim().toLowerCase());
-      const findFirst = (keywords, fallback) => {
-        const i = headers.findIndex(h => keywords.some(k => h.includes(k)));
-        return i >= 0 ? i : fallback;
-      };
-
-      const nameI = findFirst(["nama", "name", "pelari"], 4);
-      const titleI = findFirst(["location", "lokasi", "judul", "title"], 3);
-      const dateI = findFirst(["date", "tanggal", "waktu"], 5);
-      // Ambil kolom Distance PERTAMA (km), bukan yang kedua (pace)
-      const distI = headers.findIndex(h => h.includes("distance") || h.includes("jarak"));
-      const finalDistI = distI >= 0 ? distI : 6;
-      const durI = findFirst(["duration", "durasi", "moving"], 9);
-      const paceI = findFirst(["estpace", "pace"], 12);
-      const speedI = findFirst(["estspeed", "speed", "kecepatan"], 13);
-
-      for (let i = headerIdx + 1; i < rows.length; i++) {
+      const out = [];
+      for (let i = 1; i < rows.length; i++) {
         const r = rows[i];
-        const name = String(r[nameI] || "").trim();
-        if (!name || name.toLowerCase() === "name" || name.toLowerCase() === "nama pelari") continue;
-
-        const distance = parseIDNumber(r[finalDistI]);
-        // Filter angka jarak yang tidak masuk akal (misal salah kolom > 500 km dalam 1 sesi)
-        if (distance < 0 || distance > 500) continue;
-
+        const name = String(r[nameI] || '').trim();
+        const date = String(r[dateI] || '').trim();
+        if (!name || !date) continue;
+        const dist = parseNumberID(r[distI]);
+        if (dist < 0 || dist > 500) continue;
         const pace = parsePaceValue(r[paceI]);
-        const speed = parseIDNumber(r[speedI]) || (pace > 0 ? 60 / pace : 0);
-
-        list.push({
-          name,
-          title: String(r[titleI] || "Aktivitas Lari").trim(),
-          date: String(r[dateI] || "").trim(),
-          distance,
-          duration: String(r[durI] || "-").trim(),
-          pace,
-          speed,
-          gender: state.membersMap[normalizeRunnerKey(name)] || "Belum Terdata"
-        });
+        out.push({ name, date, distance: dist, pace });
       }
-      return list;
+      return out;
     }
 
-    async function syncFromGoogleSheets(fromHeader = false) {
-      const sheetId = extractSheetId(state.sheetUrl);
-      if (!sheetId) {
-        showToast("URL atau ID Google Sheet tidak valid.", "error");
-        return;
-      }
-
-      const adminIcon = document.getElementById("admin-sync-icon");
-      const adminBtn = document.getElementById("admin-sync-btn");
-      if (adminIcon) adminIcon.classList.add("fa-spin");
-      if (adminBtn) adminBtn.disabled = true;
-
-      try {
-        const fetchSheetCsv = async (sheetNames, range = "", useHeadersZero = false) => {
-          const rangeParam = range ? `&range=${encodeURIComponent(range)}` : "";
-          const headersParam = useHeadersZero ? "&headers=0" : "";
-          const cacheBust = `&_=${Date.now()}`;
-          for (const name of sheetNames) {
-            const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv${headersParam}&sheet=${encodeURIComponent(name)}${rangeParam}${cacheBust}`;
-            try {
-              const res = await fetch(url);
-              if (res.ok) {
-                const text = await res.text();
-                if (text && !text.trim().startsWith("<!DOCTYPE")) return text;
-              }
-            } catch (e) {
-              // Lanjut coba nama sheet berikutnya
-            }
-          }
-          return null;
-        };
-
-        const [membersCsvFull, runsCsv] = await Promise.all([
-          fetchSheetCsv(["Data_Anggota", "Data Anggota"], "B4:C500", true),
-          fetchSheetCsv(["Data_Lari", "Data Lari"], "", false)
-        ]);
-
-        if (!runsCsv) throw new Error("Gagal mengambil tab Data_Lari / Data Lari");
-
-        const runsRows = parseCSV(runsCsv);
-
-        let membersMap = {};
-        if (membersCsvFull) {
-          membersMap = parseMembersRows(parseCSV(membersCsvFull));
+    function getLatestRunDateLabel() {
+      let maxTs = 0;
+      let maxStr = '';
+      state.runs.forEach(r => {
+        if (!r.date) return;
+        const d = new Date(r.date);
+        if (!isNaN(d.getTime()) && d.getTime() > maxTs) {
+          maxTs = d.getTime();
+          maxStr = r.date;
         }
-        // Fallback: jika masih 0 atau sangat sedikit, ambil tanpa range
-        if (Object.keys(membersMap).length < 5) {
-          const membersCsvAll = await fetchSheetCsv(["Data_Anggota", "Data Anggota"], "");
-          if (membersCsvAll) {
-            membersMap = parseMembersRows(parseCSV(membersCsvAll));
-          }
+      });
+      if (!maxTs) return '';
+      const d = new Date(maxTs);
+      const dd = d.getDate();
+      const mm = MONTH_SHORT[d.getMonth()];
+      const yy = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      return maxStr.includes('T') ? `${dd} ${mm} ${yy}, ${hh}:${mi}` : `${dd} ${mm} ${yy}`;
+    }
+
+    function updateStatusBadge() {
+      const badge = document.getElementById('db-status-badge');
+      const dot = document.getElementById('db-status-dot');
+      const txt = document.getElementById('db-status-text');
+      const syncTxt = document.getElementById('last-sync-text');
+
+      if (state.source === 'gsheet') {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 shrink-0';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        txt.textContent = 'Live GSheet';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25 shrink-0';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
+        txt.textContent = 'Data Demo';
+      }
+
+      const parts = [];
+      if (state.lastSync) {
+        const d = new Date(state.lastSync);
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        parts.push(`Sync ${hh}:${mi}`);
+      }
+      const latestRun = getLatestRunDateLabel();
+      if (latestRun) {
+        parts.push(`Last update data lari: ${latestRun}`);
+      }
+      syncTxt.textContent = parts.length ? '• ' + parts.join(' • ') : '';
+    }
+
+    function getAvailableMonths() {
+      const set = new Set(['2026-12']);
+      state.runs.forEach(r => {
+        const d = new Date(r.date);
+        if (!isNaN(d.getTime())) {
+          set.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
         }
+      });
+      return Array.from(set).sort().reverse();
+    }
 
-        state.membersMap = membersMap;
-        const parsedRuns = parseRunsRows(runsRows);
-        if (parsedRuns.length === 0) throw new Error("Baris Data Lari kosong");
+    function getAvailableYears() {
+      const set = new Set(['2026']);
+      state.runs.forEach(r => {
+        const d = new Date(r.date);
+        if (!isNaN(d.getTime())) set.add(String(d.getFullYear()));
+      });
+      return Array.from(set).sort().reverse();
+    }
 
-        state.runs = parsedRuns;
-        state.isLive = true;
-        state.lastSync = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          isLive: true,
-          lastSync: state.lastSync,
-          sheetUrl: state.sheetUrl,
-          membersMap: state.membersMap,
-          runs: state.runs
-        }));
-
-        updateStatusBadge();
-        updateAdminSyncInfo();
-        renderAll();
-
-        const maleCount = Object.values(membersMap).filter(g => g === "Laki-laki").length;
-        const femaleCount = Object.values(membersMap).filter(g => g === "Perempuan").length;
-        const unknownCount = Object.values(membersMap).filter(g => g === "Belum Terdata").length;
-        const genderCount = Object.keys(membersMap).length;
-        showToast(`Sync berhasil! Lari: ${parsedRuns.length} | Gender: ${maleCount} L, ${femaleCount} P, ${unknownCount} ?`, genderCount > 0 ? "success" : "info");
-      } catch (err) {
-        showToast("Gagal terhubung ke Google Sheet. Pastikan akses disetel ke Publik (Viewer).", "error");
-      } finally {
-        if (adminIcon) adminIcon.classList.remove("fa-spin");
-        if (adminBtn) adminBtn.disabled = false;
+    function getWeeksInMonth(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      const first = new Date(y, m - 1, 1);
+      const last = new Date(y, m, 0);
+      const weeks = [];
+      let cur = new Date(first);
+      const day = cur.getDay();
+      const diffToMon = (day === 0 ? -6 : 1 - day);
+      cur.setDate(cur.getDate() + diffToMon);
+      while (cur <= last) {
+        const start = new Date(cur);
+        const end = new Date(cur);
+        end.setDate(end.getDate() + 6);
+        const key = `${start.toISOString().slice(0,10)}_${end.toISOString().slice(0,10)}`;
+        const label = `${start.getDate()} ${MONTH_SHORT[start.getMonth()]} ${start.getFullYear()} – ${end.getDate()} ${MONTH_SHORT[end.getMonth()]} ${end.getFullYear()}`;
+        weeks.push({ key, label, start, end });
+        cur.setDate(cur.getDate() + 7);
       }
+      return weeks;
     }
 
-    // =========================================================================
-    // 7. ADMIN MODAL & PASSWORD PROTECTION
-    // =========================================================================
-    function openAdminModal() {
-      const modal = document.getElementById("admin-modal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-      document.getElementById("admin-login-error").classList.add("hidden");
-
-      if (isAdminUnlocked) {
-        showAdminPanelView();
-      } else {
-        document.getElementById("admin-login-view").classList.remove("hidden");
-        document.getElementById("admin-panel-view").classList.add("hidden");
-        const pwInput = document.getElementById("admin-password-input");
-        pwInput.value = "";
-        setTimeout(() => pwInput.focus(), 100);
-      }
+    function formatMonthLabel(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      return `${MONTH_NAMES[m - 1]} ${y}`;
     }
 
-    function closeAdminModal() {
-      const modal = document.getElementById("admin-modal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
+    function populatePeriodControls() {
+      const mode = state.periodMode;
+      const weeklyWrapper = document.getElementById('weekly-month-wrapper');
+      const weeklyMonthSel = document.getElementById('filter-weekly-month');
+      const label = document.getElementById('filter-period-label');
+      const sel = document.getElementById('filter-month');
 
-    function toggleAdminPassword() {
-      const input = document.getElementById("admin-password-input");
-      const eye = document.getElementById("admin-pw-eye");
-      if (input.type === "password") {
-        input.type = "text";
-        eye.className = "fa-regular fa-eye-slash";
-      } else {
-        input.type = "password";
-        eye.className = "fa-regular fa-eye";
-      }
-    }
-
-    function verifyAdminPassword() {
-      const input = document.getElementById("admin-password-input");
-      const errorEl = document.getElementById("admin-login-error");
-      if (input.value === ADMIN_PASSWORD) {
-        isAdminUnlocked = true;
-        errorEl.classList.add("hidden");
-        showAdminPanelView();
-        showToast("Akses Admin terbuka.", "success");
-      } else {
-        errorEl.classList.remove("hidden");
-        input.focus();
-      }
-    }
-
-    function showAdminPanelView() {
-      document.getElementById("admin-login-view").classList.add("hidden");
-      document.getElementById("admin-panel-view").classList.remove("hidden");
-      document.getElementById("admin-sheet-url").value = state.sheetUrl || DEFAULT_SHEET_URL;
-      updateAdminSyncInfo();
-    }
-
-    function updateAdminSyncInfo() {
-      const infoEl = document.getElementById("admin-sync-info");
-      const debugEl = document.getElementById("admin-gender-debug");
-      if (!infoEl) return;
-      if (state.isLive) {
-        infoEl.textContent = `Status: Live (${state.lastSync || "Tersinkron"})`;
-        if (debugEl) {
-          const vals = Object.values(state.membersMap || {});
-          const l = vals.filter(g => g === "Laki-laki").length;
-          const p = vals.filter(g => g === "Perempuan").length;
-          const u = vals.filter(g => g === "Belum Terdata").length;
-          debugEl.innerHTML = `<span class="font-semibold text-white">Data Anggota Terbaca:</span> ${vals.length} orang • <span class="text-sky-300">${l} Laki-laki</span> • <span class="text-pink-300">${p} Perempuan</span> • <span class="text-slate-400">${u} Belum Terdata</span>`;
-          debugEl.classList.remove("hidden");
-        }
-      } else {
-        infoEl.textContent = "Status: Data Demo";
-        if (debugEl) debugEl.classList.add("hidden");
-      }
-    }
-
-    async function saveAndSyncFromAdmin() {
-      const urlInput = document.getElementById("admin-sheet-url").value.trim();
-      if (!urlInput) {
-        showToast("Link Google Sheet tidak boleh kosong.", "error");
-        return;
-      }
-      localStorage.removeItem(STORAGE_KEY);
-      state.membersMap = {};
-      state.sheetUrl = urlInput;
-      await syncFromGoogleSheets(false);
-    }
-
-    function resetToDemoData() {
-      localStorage.removeItem(STORAGE_KEY);
-      state.isLive = false;
-      state.lastSync = null;
-      state.sheetUrl = DEFAULT_SHEET_URL;
-      state.membersMap = {};
-      state.runs = [...DEMO_RUNS];
-      document.getElementById("admin-sheet-url").value = DEFAULT_SHEET_URL;
-      updateStatusBadge();
-      updateAdminSyncInfo();
-      renderAll();
-      showToast("Data dikembalikan ke mode Demo.", "info");
-    }
-
-    function logoutAdmin() {
-      isAdminUnlocked = false;
-      closeAdminModal();
-      showToast("Panel Admin dikunci kembali.", "info");
-    }
-
-    function renderAll() {
-      renderDashboard();
-    }
-
-    // =========================================================================
-    // 8. INITIALIZATION
-    // =========================================================================
-    window.addEventListener("DOMContentLoaded", () => {
-      const monthSelect = document.getElementById("filter-month");
-
-      // Load saved localStorage data if available
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed && Array.isArray(parsed.runs) && parsed.runs.length > 0) {
-            state.isLive = !!parsed.isLive;
-            state.lastSync = parsed.lastSync || null;
-            state.sheetUrl = parsed.sheetUrl || DEFAULT_SHEET_URL;
-            state.membersMap = parsed.membersMap || {};
-            state.runs = parsed.runs;
-          }
-        }
-      } catch {
-        // Ignore storage error
-      }
-
-      // Isi dropdown periode awal (default: Bulanan)
-      populatePeriodDropdown();
-
-      // Bind Period Mode (Mingguan / Bulanan / Tahunan)
-      document.querySelectorAll(".period-mode-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.periodMode = btn.dataset.mode;
-          document.querySelectorAll(".period-mode-btn").forEach(b => {
-            b.className = b === btn
-              ? "period-mode-btn px-3 py-1 rounded-lg text-xs font-semibold bg-strava text-white transition"
-              : "period-mode-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition";
-          });
-          // Kembalikan filter gender ke "Semua" saat berpindah mode periode agar data langsung tampil penuh
-          state.genderFilter = "ALL";
-          document.querySelectorAll(".gender-btn").forEach(b => {
-            b.className = b.dataset.gender === "ALL"
-              ? "gender-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold bg-strava text-white transition"
-              : "gender-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition";
-          });
-          populatePeriodDropdown();
-          renderAll();
-        });
+      document.querySelectorAll('.period-mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === mode;
+        btn.className = active
+          ? 'period-mode-btn px-3 py-2 sm:py-1 rounded-lg text-sm sm:text-xs font-semibold bg-strava text-white transition'
+          : 'period-mode-btn px-3 py-2 sm:py-1 rounded-lg text-sm sm:text-xs font-semibold text-slate-400 hover:text-white transition';
       });
 
-      // Bind pilihan bulan khusus mode Mingguan
-      document.getElementById("filter-weekly-month").addEventListener("change", (e) => {
-        state.selectedMonth = e.target.value;
-        state.selectedWeek = "ALL";
-        populatePeriodDropdown();
-        renderAll();
-      });
+      const months = getAvailableMonths();
+      if (mode === 'weekly') {
+        weeklyWrapper.classList.remove('hidden');
+        weeklyMonthSel.innerHTML = months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+        if (!months.includes(state.weeklyMonth)) state.weeklyMonth = months[0];
+        weeklyMonthSel.value = state.weeklyMonth;
+        label.innerHTML = `<i class="fa-regular fa-calendar mr-1 text-strava"></i> Filter Minggu (${formatMonthLabel(state.weeklyMonth)})`;
+        const weeks = getWeeksInMonth(state.weeklyMonth);
+        sel.innerHTML = `<option value="ALL">Semua Minggu (${formatMonthLabel(state.weeklyMonth)})</option>` +
+          weeks.map(w => `<option value="${w.key}">${w.label}</option>`).join('');
+        if (state.periodValue !== 'ALL' && !weeks.some(w => w.key === state.periodValue)) state.periodValue = 'ALL';
+        sel.value = state.periodValue;
+      } else if (mode === 'monthly') {
+        weeklyWrapper.classList.add('hidden');
+        label.innerHTML = `<i class="fa-regular fa-calendar mr-1 text-strava"></i> Filter Bulan`;
+        sel.innerHTML = `<option value="ALL">Semua Bulan</option>` +
+          months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+        if (state.periodValue !== 'ALL' && !months.includes(state.periodValue)) state.periodValue = months[0];
+        sel.value = state.periodValue;
+      } else {
+        weeklyWrapper.classList.add('hidden');
+        label.innerHTML = `<i class="fa-regular fa-calendar mr-1 text-strava"></i> Filter Tahun`;
+        const years = getAvailableYears();
+        sel.innerHTML = `<option value="ALL">Semua Tahun</option>` +
+          years.map(y => `<option value="${y}">Tahun ${y}</option>`).join('');
+        if (state.periodValue !== 'ALL' && !years.includes(state.periodValue)) state.periodValue = years[0];
+        sel.value = state.periodValue;
+      }
+    }
 
-      // Bind Dashboard filters
-      monthSelect.addEventListener("change", (e) => {
-        if (state.periodMode === "weekly") {
-          state.selectedWeek = e.target.value;
-        } else if (state.periodMode === "yearly") {
-          state.selectedYear = e.target.value;
+    function getFilteredRuns() {
+      return state.runs.filter(r => {
+        const d = new Date(r.date);
+        if (isNaN(d.getTime())) return false;
+        if (state.periodMode === 'monthly') {
+          if (state.periodValue === 'ALL') return true;
+          const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          return ym === state.periodValue;
+        } else if (state.periodMode === 'yearly') {
+          if (state.periodValue === 'ALL') return true;
+          return String(d.getFullYear()) === state.periodValue;
         } else {
-          state.selectedMonth = e.target.value;
+          if (state.periodValue === 'ALL') {
+            const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            return ym === state.weeklyMonth;
+          }
+          const [sStr, eStr] = state.periodValue.split('_');
+          const ds = d.toISOString().slice(0, 10);
+          return ds >= sStr && ds <= eStr;
         }
-        renderAll();
       });
+    }
 
-      document.getElementById("filter-sort").addEventListener("change", (e) => {
-        state.sortBy = e.target.value;
-        renderDashboard();
-      });
+    function getRankBadge(rank) {
+      if (rank === 1) return `<span class="w-8 h-8 rounded-full bg-amber-400 text-slate-950 font-extrabold text-sm flex items-center justify-center shadow">1</span>`;
+      if (rank === 2) return `<span class="w-8 h-8 rounded-full bg-slate-200 text-slate-900 font-extrabold text-sm flex items-center justify-center shadow">2</span>`;
+      if (rank === 3) return `<span class="w-8 h-8 rounded-full bg-amber-700 text-white font-extrabold text-sm flex items-center justify-center shadow">3</span>`;
+      return `<span class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold text-sm flex items-center justify-center border border-slate-700">${rank}</span>`;
+    }
 
-      document.getElementById("search-runner").addEventListener("input", (e) => {
-        state.searchQuery = e.target.value;
-        renderDashboard();
-      });
-
-      document.querySelectorAll(".gender-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.genderFilter = btn.dataset.gender;
-          document.querySelectorAll(".gender-btn").forEach(b => {
-            b.className = b === btn
-              ? "gender-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold bg-strava text-white transition"
-              : "gender-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition";
+    function renderDashboard() {
+      const runs = getFilteredRuns();
+      const map = new Map();
+      runs.forEach(r => {
+        const key = normalizeRunnerKey(r.name);
+        if (!map.has(key)) {
+          map.set(key, {
+            name: r.name,
+            gender: state.membersMap[key] || 'Belum Terdata',
+            distance: 0,
+            sessions: 0,
+            fastestPace: Infinity,
+            paceSum: 0,
+            paceCount: 0
           });
-          renderDashboard();
-        });
+        }
+        const entry = map.get(key);
+        entry.distance += r.distance;
+        entry.sessions += 1;
+        if (r.pace > 0) {
+          if (r.pace < entry.fastestPace) entry.fastestPace = r.pace;
+          entry.paceSum += r.pace;
+          entry.paceCount += 1;
+        }
       });
 
-      // Enter key support pada input password Admin
-      document.getElementById("admin-password-input").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") verifyAdminPassword();
+      let runners = Array.from(map.values()).map(r => ({
+        ...r,
+        fastestPace: r.fastestPace === Infinity ? 0 : r.fastestPace,
+        avgPace: r.paceCount ? r.paceSum / r.paceCount : 0
+      }));
+
+      const sortFn = (a, b) => {
+        if (state.sortBy === 'sessions') return b.sessions - a.sessions || b.distance - a.distance;
+        if (state.sortBy === 'fastestPace') return (a.fastestPace || 999) - (b.fastestPace || 999);
+        if (state.sortBy === 'avgPace') return (a.avgPace || 999) - (b.avgPace || 999);
+        return b.distance - a.distance;
+      };
+      runners.sort(sortFn);
+      runners.forEach((r, i) => { r.overallRank = i + 1; });
+
+      // KPI berdasarkan genderFilter
+      const genderFiltered = state.genderFilter === 'ALL'
+        ? runners
+        : runners.filter(r => r.gender === state.genderFilter);
+
+      const totalDist = genderFiltered.reduce((s, r) => s + r.distance, 0);
+      const totalSess = genderFiltered.reduce((s, r) => s + r.sessions, 0);
+      const paceRunners = genderFiltered.filter(r => r.avgPace > 0);
+      const avgPace = paceRunners.length
+        ? paceRunners.reduce((s, r) => s + r.avgPace, 0) / paceRunners.length
+        : 0;
+
+      document.getElementById('kpi-distance').textContent = formatIDNumber(totalDist);
+      document.getElementById('kpi-sessions').textContent = totalSess;
+      document.getElementById('kpi-runners').textContent = genderFiltered.length;
+      document.getElementById('kpi-pace').textContent = formatIDNumber(avgPace);
+
+      // Chart badge
+      const sel = document.getElementById('filter-month');
+      const periodText = sel.options[sel.selectedIndex]?.text || 'Semua';
+      const badgeText = state.genderFilter === 'ALL' ? periodText : `${periodText} • ${state.genderFilter}`;
+      document.getElementById('chart-period-badge').textContent = badgeText;
+
+      // Render Top 5 Chart
+      const top5 = genderFiltered.slice(0, 5);
+      const ctx = document.getElementById('topChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: top5.map(r => r.name.length > 14 ? r.name.slice(0, 14) + '…' : r.name),
+          datasets: [{
+            label: state.sortBy === 'sessions' ? 'Sesi' : (state.sortBy.includes('Pace') ? 'Pace' : 'Jarak (km)'),
+            data: top5.map(r => state.sortBy === 'sessions' ? r.sessions : (state.sortBy === 'fastestPace' ? r.fastestPace : (state.sortBy === 'avgPace' ? r.avgPace : r.distance))),
+            backgroundColor: '#FC4C02',
+            borderRadius: 10,
+            maxBarThickness: 48
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#cbd5e1', font: { size: 12, weight: '600' } }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+          }
+        }
       });
+
+      // Search filter
+      const q = state.search.trim().toLowerCase();
+      const displayed = q ? genderFiltered.filter(r => r.name.toLowerCase().includes(q)) : genderFiltered;
+      document.getElementById('leaderboard-subtitle').textContent =
+        `Menampilkan ${displayed.length} pelari${state.genderFilter !== 'ALL' ? ' • ' + state.genderFilter : ''}`;
+
+      // Mobile Cards
+      document.getElementById('leaderboard-mobile').innerHTML = displayed.map((r, i) => {
+        const genderBadge = r.gender === 'Perempuan'
+          ? 'bg-pink-500/15 text-pink-300 border border-pink-500/25'
+          : (r.gender === 'Belum Terdata'
+            ? 'bg-slate-700/60 text-slate-300 border border-slate-600/50'
+            : 'bg-sky-500/15 text-sky-300 border border-sky-500/25');
+        const rankSub = (state.genderFilter !== 'ALL' && r.overallRank !== i + 1)
+          ? `<span class="text-[10px] text-slate-400">Asli #${r.overallRank}</span>` : '';
+        return `
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800/90 p-4 flex items-center gap-3.5 shadow-sm">
+            <div class="shrink-0 flex flex-col items-center gap-0.5">${getRankBadge(i + 1)}${rankSub}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <h3 class="font-bold text-base text-white truncate">${r.name}</h3>
+                <span class="text-xs px-2 py-0.5 rounded-md font-semibold ${genderBadge}">${r.gender === 'Perempuan' ? 'P' : (r.gender === 'Belum Terdata' ? '?' : 'L')}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 mt-2.5 text-xs">
+                <div>
+                  <span class="text-slate-400 block">Sesi</span>
+                  <span class="font-bold text-slate-100 text-sm">${r.sessions}x</span>
+                </div>
+                <div>
+                  <span class="text-slate-400 block">Fastest</span>
+                  <span class="font-bold text-emerald-400 text-sm">${formatIDNumber(r.fastestPace)}</span>
+                </div>
+                <div>
+                  <span class="text-slate-400 block">Avg Pace</span>
+                  <span class="font-bold text-slate-100 text-sm">${formatIDNumber(r.avgPace)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-lg font-extrabold text-strava leading-none">${formatIDNumber(r.distance)}</div>
+              <div class="text-xs text-slate-400 font-semibold mt-1">km</div>
+            </div>
+          </div>
+        `;
+      }).join('') || `<div class="text-center py-8 text-sm text-slate-400">Tidak ada data pelari untuk filter ini.</div>`;
+
+      // Desktop Table
+      document.getElementById('leaderboard-desktop').innerHTML = displayed.map((r, i) => {
+        const genderBadge = r.gender === 'Perempuan'
+          ? 'bg-pink-500/15 text-pink-300 border border-pink-500/25'
+          : (r.gender === 'Belum Terdata'
+            ? 'bg-slate-700/60 text-slate-300 border border-slate-600/50'
+            : 'bg-sky-500/15 text-sky-300 border border-sky-500/25');
+        const rankSub = (state.genderFilter !== 'ALL' && r.overallRank !== i + 1)
+          ? `<div class="text-[10px] text-slate-400 mt-0.5">Asli #${r.overallRank}</div>` : '';
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-4 text-center"><div class="flex flex-col items-center">${getRankBadge(i + 1)}${rankSub}</div></td>
+            <td class="py-3 px-4 font-bold text-white">${r.name}</td>
+            <td class="py-3 px-4"><span class="text-xs px-2.5 py-1 rounded-full font-semibold ${genderBadge}">${r.gender}</span></td>
+            <td class="py-3 px-4 text-right font-extrabold text-strava">${formatIDNumber(r.distance)} km</td>
+            <td class="py-3 px-4 text-center font-semibold text-slate-200">${r.sessions}</td>
+            <td class="py-3 px-4 text-right font-semibold text-emerald-400">${formatIDNumber(r.fastestPace)}</td>
+            <td class="py-3 px-4 text-right font-semibold text-slate-200">${formatIDNumber(r.avgPace)}</td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="7" class="text-center py-8 text-sm text-slate-400">Tidak ada data pelari untuk filter ini.</td></tr>`;
 
       updateStatusBadge();
-      renderAll();
+    }
+
+    // Admin Modal Logic
+    function openAdminModal() {
+      const m = document.getElementById('admin-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      document.getElementById('sheet-id-input').value = state.sheetId;
+      document.getElementById('sheet-runs-tab').value = state.runsTab;
+      document.getElementById('sheet-members-tab').value = state.membersTab;
+    }
+    function closeAdminModal() {
+      const m = document.getElementById('admin-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function loginAdmin() {
+      const pw = document.getElementById('admin-password').value;
+      const err = document.getElementById('admin-login-error');
+      if (pw === ADMIN_PASS) {
+        err.classList.add('hidden');
+        document.getElementById('admin-login-section').classList.add('hidden');
+        document.getElementById('admin-panel-section').classList.remove('hidden');
+      } else {
+        err.textContent = 'Password salah!';
+        err.classList.remove('hidden');
+      }
+    }
+    function logoutAdmin() {
+      document.getElementById('admin-password').value = '';
+      document.getElementById('admin-login-section').classList.remove('hidden');
+      document.getElementById('admin-panel-section').classList.add('hidden');
+      closeAdminModal();
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+    }
+    async function saveAndSync() {
+      const msg = document.getElementById('admin-sync-msg');
+      const btn = document.getElementById('btn-sync-db');
+      state.sheetId = document.getElementById('sheet-id-input').value.trim();
+      state.runsTab = document.getElementById('sheet-runs-tab').value.trim() || 'Data_Lari';
+      state.membersTab = document.getElementById('sheet-members-tab').value.trim() || 'Data_Anggota';
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Menyinkronkan...`;
+      msg.classList.add('hidden');
+      try {
+        const runsUrl = `https://docs.google.com/spreadsheets/d/${state.sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(state.runsTab)}`;
+        const memUrl = `https://docs.google.com/spreadsheets/d/${state.sheetId}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(state.membersTab)}`;
+        const [runsRes, memRes] = await Promise.all([fetch(runsUrl), fetch(memUrl)]);
+        if (!runsRes.ok) throw new Error('Gagal mengambil Data_Lari');
+        const runsCsv = await runsRes.text();
+        const memCsv = memRes.ok ? await memRes.text() : '';
+        state.runs = parseRunsRows(parseCsv(runsCsv));
+        if (memCsv) state.membersMap = parseMembersRows(parseCsv(memCsv));
+        state.source = 'gsheet';
+        state.lastSync = new Date().toISOString();
+        saveState();
+        populatePeriodControls();
+        renderDashboard();
+        msg.textContent = `Berhasil sync ${state.runs.length} sesi lari & ${Object.keys(state.membersMap).length} anggota.`;
+        msg.className = 'text-xs text-emerald-400';
+        msg.classList.remove('hidden');
+      } catch (e) {
+        msg.textContent = 'Gagal sync: pastikan Sheet ID benar & akses publik aktif.';
+        msg.className = 'text-xs text-rose-400';
+        msg.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-rotate mr-1.5"></i> Simpan & Sync DB`;
+      }
+    }
+    function resetToDemo() {
+      state.source = 'demo';
+      state.lastSync = new Date().toISOString();
+      state.runs = [...DEMO_RUNS];
+      state.membersMap = { ...DEMO_MEMBERS };
+      state.periodMode = 'monthly';
+      state.periodValue = '2026-12';
+      state.genderFilter = 'ALL';
+      saveState();
+      populatePeriodControls();
+      renderDashboard();
+      closeAdminModal();
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.period-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.periodMode = btn.dataset.mode;
+        state.periodValue = state.periodMode === 'weekly' ? 'ALL' : (state.periodMode === 'yearly' ? getAvailableYears()[0] : getAvailableMonths()[0]);
+        state.genderFilter = 'ALL';
+        document.querySelectorAll('.gender-btn').forEach(b => {
+          b.className = b.dataset.gender === 'ALL'
+            ? 'gender-btn px-3 py-2 sm:py-1.5 rounded-lg text-sm sm:text-xs font-semibold bg-strava text-white transition'
+            : 'gender-btn px-3 py-2 sm:py-1.5 rounded-lg text-sm sm:text-xs font-semibold text-slate-400 hover:text-white transition';
+        });
+        populatePeriodControls();
+        renderDashboard();
+      });
+    });
+
+    document.getElementById('filter-weekly-month').addEventListener('change', e => {
+      state.weeklyMonth = e.target.value;
+      state.periodValue = 'ALL';
+      populatePeriodControls();
+      renderDashboard();
+    });
+
+    document.getElementById('filter-month').addEventListener('change', e => {
+      state.periodValue = e.target.value;
+      renderDashboard();
+    });
+
+    document.getElementById('filter-sort').addEventListener('change', e => {
+      state.sortBy = e.target.value;
+      renderDashboard();
+    });
+
+    document.getElementById('search-runner').addEventListener('input', e => {
+      state.search = e.target.value;
+      renderDashboard();
+    });
+
+    document.querySelectorAll('.gender-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.genderFilter = btn.dataset.gender;
+        document.querySelectorAll('.gender-btn').forEach(b => {
+          b.className = b === btn
+            ? 'gender-btn px-3 py-2 sm:py-1.5 rounded-lg text-sm sm:text-xs font-semibold bg-strava text-white transition'
+            : 'gender-btn px-3 py-2 sm:py-1.5 rounded-lg text-sm sm:text-xs font-semibold text-slate-400 hover:text-white transition';
+        });
+        renderDashboard();
+      });
+    });
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      populatePeriodControls();
+      renderDashboard();
     });
   </script>
 </body>
