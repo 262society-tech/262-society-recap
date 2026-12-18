@@ -1112,22 +1112,27 @@
       if (adminBtn) adminBtn.disabled = true;
 
       try {
-        const membersUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=Data%20Anggota&range=B4:C500`;
-        const runsUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=Data%20Lari`;
+        const fetchSheetCsv = async (sheetNames, range = "") => {
+          const rangeParam = range ? `&range=${encodeURIComponent(range)}` : "";
+          for (const name of sheetNames) {
+            const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(name)}${rangeParam}`;
+            const res = await fetch(url);
+            if (res.ok) return await res.text();
+          }
+          return null;
+        };
 
-        const [membersRes, runsRes] = await Promise.all([
-          fetch(membersUrl),
-          fetch(runsUrl)
+        const [membersCsv, runsCsv] = await Promise.all([
+          fetchSheetCsv(["Data_Anggota", "Data Anggota"], "B4:C500"),
+          fetchSheetCsv(["Data_Lari", "Data Lari"])
         ]);
 
-        if (!runsRes.ok) throw new Error("Gagal mengambil tab Data Lari");
+        if (!runsCsv) throw new Error("Gagal mengambil tab Data_Lari / Data Lari");
 
-        const runsCsv = await runsRes.text();
         const runsRows = parseCSV(runsCsv);
 
         let membersMap = {};
-        if (membersRes.ok) {
-          const membersCsv = await membersRes.text();
+        if (membersCsv) {
           membersMap = parseMembersRows(parseCSV(membersCsv));
         }
 
