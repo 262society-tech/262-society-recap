@@ -366,43 +366,6 @@
     </div>
   </div>
 
-  <!-- MODAL: ADMIN CONTROL PANEL (Setelah Login) -->
-  <div id="adminPanelModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel rounded-2xl max-w-md w-full border border-slate-700/80 overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-bold text-white">Panel Admin Komunitas</h3>
-          <p class="text-xs text-slate-400">Kelola sinkronisasi data dari Google Spreadsheet.</p>
-        </div>
-        <button id="closeAdminPanelModal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-surfaceAlt transition cursor-pointer" aria-label="Tutup panel admin">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-      <div class="p-5 space-y-3">
-        <button id="btnRefreshLiveSheet" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-emeraldAcc hover:bg-emerald-400 text-slate-950 transition shadow-lg shadow-emeraldAcc/15 cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span>Refresh Data Sheet</span>
-        </button>
-
-        <button id="btnOpenSyncModal" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-surface hover:bg-surfaceAlt text-cyanAcc border border-cyanAcc/30 transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          <span>Pengaturan Link Sheet</span>
-        </button>
-
-        <button id="btnAdminLogout" type="button" class="w-full py-2.5 rounded-xl bg-roseAcc/15 hover:bg-roseAcc/25 text-roseAcc border border-roseAcc/30 text-xs font-semibold transition cursor-pointer mt-2">
-          Kunci / Logout Admin
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- MODAL 1: INPUT DATA STRAVA & ATUR GENDER ANGGOTA -->
   <div id="manageModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="glass-panel rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-700/80">
@@ -1673,7 +1636,8 @@
           const text = await res.text();
           const imported = parseCsvText(text);
           if (!imported.length) {
-            if (!silent) showToast('CSV berhasil diunduh, tetapi format baris data tidak dikenali.', 'error');
+            const firstLine = (text.split(/\r?\n/).find(l => l.trim()) || '').slice(0, 80);
+            if (!silent) showToast(`Format tidak dikenali. Baris awal: "${firstLine}"`, 'error');
             return false;
           }
           imported.forEach(item => {
@@ -1736,7 +1700,8 @@
           const text = String(evt.target?.result || '');
           const imported = parseCsvText(text);
           if (!imported.length) {
-            showToast('File CSV kosong atau format kolom tidak sesuai.', 'error');
+            const firstLine = (text.split(/\r?\n/).find(l => l.trim()) || '').slice(0, 80);
+            showToast(`File CSV tidak dikenali. Baris awal: "${firstLine}"`, 'error');
             return;
           }
           imported.forEach(item => {
