@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Running Recap Dashboard — Komunitas Lari</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#0B0F17',
+            surface: '#161E2E',
+            surfaceAlt: '#1E293B',
+            emeraldAcc: '#10B981',
+            cyanAcc: '#38BDF8',
+            roseAcc: '#F43F5E',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #0B0F17;
+      color: #F8FAFC;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    /* Custom scrollbar for dark sporty theme */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0F17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #273549;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3B4F6B;
+    }
+    .story-frame {
+      aspect-ratio: 9 / 16;
+      max-width: 400px;
+      width: 100%;
+    }
+    .glass-panel {
+      background: linear-gradient(180deg, rgba(22, 30, 46, 0.96) 0%, rgba(17, 24, 39, 0.98) 100%);
+      border: 1px solid #1E293B;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-slate-100 antialiased selection:bg-emeraldAcc/30 selection:text-emerald-200 min-h-screen">
+  <!-- Toast / Message Box (Non-blocking notification instead of alert) -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
+
+  <!-- Top Navigation & Hero Header -->
+  <header class="border-b border-slate-800/80 bg-[#0B0F17]/95 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <!-- Logo 1: 26.2 SOCIETY (Background hitam dihapus otomatis via mix-blend-screen) -->
+          <div class="h-12 sm:h-14 flex items-center shrink-0">
+            <img src="1.jpg" alt="26.2 SOCIETY" class="h-full w-auto object-contain mix-blend-screen select-none" />
+          </div>
+          <div class="h-9 w-px bg-slate-700/80 hidden sm:block"></div>
+          <!-- Logo 2: Miles Connect Us -->
+          <div class="h-10 sm:h-12 hidden sm:flex items-center shrink-0">
+            <img src="2.png" alt="Miles Connect Us" class="h-full w-auto object-contain mix-blend-screen opacity-90 select-none" />
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white">
+                Running Recap Dashboard
+              </h1>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emeraldAcc/15 text-emeraldAcc border border-emeraldAcc/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-emeraldAcc animate-pulse"></span>
+                Gratis • Akses Publik
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+              Rekap aktivitas lari leaderboard komunitas 26.2 Society terintegrasi Strava
+            </p>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <button id="btnAdminLogin" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-surface hover:bg-surfaceAlt text-emeraldAcc border border-emeraldAcc/40 transition shadow-lg shadow-emeraldAcc/10 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>Admin</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800/70">
+        <div class="flex items-center gap-2 text-xs font-semibold text-emeraldAcc">
+          <span class="w-2 h-2 rounded-full bg-emeraldAcc"></span>
+          <span>Dashboard &amp; Leaderboard Komunitas</span>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs text-slate-400">
+          <span id="dataSyncStatus" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface/80 border border-slate-800">
+            <span class="w-2 h-2 rounded-full bg-cyanAcc"></span>
+            15 Aktivitas • Desember 2026
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Filter Bar (Bulan, Gender, Urutkan Berdasarkan) -->
+    <section aria-label="Filter dan Pengurutan" class="glass-panel rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+            <svg class="w-4 h-4 text-emeraldAcc" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+            </svg>
+            Filter &amp; Pengurutan Data
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Filter real-time berdasarkan bulan, gender, dan urutan peringkat.</p>
+        </div>
+        <button id="btnResetFilters" type="button" class="self-start sm:self-auto text-xs font-semibold text-cyanAcc hover:text-cyan-300 underline underline-offset-4 cursor-pointer">
+          Reset Filter
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <!-- Filter Bulan -->
+        <div>
+          <label for="filterMonth" class="block text-xs font-semibold text-slate-300 mb-1.5">Filter Bulan</label>
+          <select id="filterMonth" class="w-full rounded-xl bg-canvas border border-[#1E293B] focus:border-emeraldAcc focus:ring-2 focus:ring-emeraldAcc/20 text-sm text-white px-3.5 py-2.5 outline-none transition">
+            <option value="ALL">Semua Bulan</option>
+          </select>
+        </div>
+
+        <!-- Filter Gender -->
+        <div>
+          <label for="filterGender" class="block text-xs font-semibold text-slate-300 mb-1.5">Filter Gender</label>
+          <select id="filterGender" class="w-full rounded-xl bg-canvas border border-[#1E293B] focus:border-cyanAcc focus:ring-2 focus:ring-cyanAcc/20 text-sm text-white px-3.5 py-2.5 outline-none transition">
+            <option value="ALL">Semua Gender</option>
+            <option value="Laki-laki">Laki-laki</option>
+            <option value="Perempuan">Perempuan</option>
+          </select>
+        </div>
+
+        <!-- Order By -->
+        <div>
+          <label for="sortBy" class="block text-xs font-semibold text-slate-300 mb-1.5">Urutkan Berdasarkan</label>
+          <select id="sortBy" class="w-full rounded-xl bg-canvas border border-[#1E293B] focus:border-emeraldAcc focus:ring-2 focus:ring-emeraldAcc/20 text-sm text-white px-3.5 py-2.5 outline-none transition">
+            <option value="distance">Total Jarak (km)</option>
+            <option value="fastestPace">Fastest Pace</option>
+            <option value="sessions">Jumlah Lari</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: DASHBOARD ANALITIK & LEADERBOARD -->
+    <div id="viewDashboard" class="space-y-6">
+      <!-- 4 KPI Cards -->
+      <section aria-label="Ringkasan KPI Komunitas" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <!-- KPI 1: Total Jarak -->
+        <div class="glass-panel rounded-2xl p-5 relative overflow-hidden">
+          <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emeraldAcc to-teal-300"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Jarak Komunitas</span>
+            <span class="p-2 rounded-xl bg-emeraldAcc/15 text-emeraldAcc">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+              </svg>
+            </span>
+          </div>
+          <div id="kpiDistance" class="text-2xl sm:text-3xl font-extrabold text-white mt-3 tracking-tight">0,00 km</div>
+          <p id="kpiDistanceSub" class="text-xs text-emeraldAcc mt-1.5 font-medium">Akumulasi jarak terfilter</p>
+        </div>
+
+        <!-- KPI 2: Total Sesi Lari -->
+        <div class="glass-panel rounded-2xl p-5 relative overflow-hidden">
+          <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-cyanAcc to-blue-400"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Sesi Lari</span>
+            <span class="p-2 rounded-xl bg-cyanAcc/15 text-cyanAcc">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </span>
+          </div>
+          <div id="kpiSessions" class="text-2xl sm:text-3xl font-extrabold text-white mt-3 tracking-tight">0 Sesi</div>
+          <p id="kpiSessionsSub" class="text-xs text-cyanAcc mt-1.5 font-medium">Total aktivitas tercatat</p>
+        </div>
+
+        <!-- KPI 3: Jumlah Pelari Aktif -->
+        <div class="glass-panel rounded-2xl p-5 relative overflow-hidden">
+          <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-roseAcc to-pink-400"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Jumlah Pelari Aktif</span>
+            <span class="p-2 rounded-xl bg-roseAcc/15 text-roseAcc">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </span>
+          </div>
+          <div id="kpiRunners" class="text-2xl sm:text-3xl font-extrabold text-white mt-3 tracking-tight">0 Pelari</div>
+          <p id="kpiRunnersSub" class="text-xs text-roseAcc mt-1.5 font-medium">Cowo &amp; Cewe berpartisipasi</p>
+        </div>
+
+        <!-- KPI 4: Rata-rata Pace Komunitas -->
+        <div class="glass-panel rounded-2xl p-5 relative overflow-hidden">
+          <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-amber-400 to-emeraldAcc"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Rata-rata Pace Komunitas</span>
+            <span class="p-2 rounded-xl bg-amber-400/15 text-amber-300">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+              </svg>
+            </span>
+          </div>
+          <div id="kpiAvgPace" class="text-2xl sm:text-3xl font-extrabold text-white mt-3 tracking-tight">0,00 mnt/km</div>
+          <p id="kpiAvgPaceSub" class="text-xs text-slate-400 mt-1.5 font-medium">Total durasi ÷ total jarak</p>
+        </div>
+      </section>
+
+      <!-- Leaderboard + Charts Grid -->
+      <section class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <!-- Leaderboard Table (7 cols on xl) -->
+        <div class="xl:col-span-7 glass-panel rounded-2xl overflow-hidden">
+          <div class="p-5 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white">Leaderboard Komunitas</h2>
+              <p id="leaderboardCaption" class="text-xs text-slate-400 mt-0.5">Diurutkan berdasarkan Total Jarak (km)</p>
+            </div>
+            <span id="leaderboardCountBadge" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-surfaceAlt text-slate-200 border border-slate-700">
+              0 Pelari
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-canvas/70 border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <th class="py-3.5 px-3 sm:px-4 text-center w-14">Rank</th>
+                  <th class="py-3.5 px-3 sm:px-4">Nama Pelari</th>
+                  <th class="py-3.5 px-3 text-center">Gender</th>
+                  <th class="py-3.5 px-3 sm:px-4 text-right">Total Jarak</th>
+                  <th class="py-3.5 px-3 text-center">Sesi</th>
+                  <th class="py-3.5 px-3 text-right">Fastest Pace</th>
+                  <th class="py-3.5 px-3 sm:px-4 text-right">Avg Pace</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboardBody" class="divide-y divide-slate-800/60 text-xs sm:text-sm">
+                <!-- Rendered via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Charts Column (5 cols on xl) -->
+        <div class="xl:col-span-5 space-y-6">
+          <div class="glass-panel rounded-2xl p-5">
+            <h3 class="text-sm sm:text-base font-bold text-white mb-1">Perbandingan Total Jarak (km)</h3>
+            <p class="text-xs text-slate-400 mb-4">Hijau: Laki-laki &bull; Merah Muda: Perempuan</p>
+            <div class="relative w-full h-64 sm:h-72">
+              <canvas id="barDistanceChart" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-5">
+            <h3 class="text-sm sm:text-base font-bold text-white mb-1">Proporsi Jarak Komunitas</h3>
+            <p class="text-xs text-slate-400 mb-4">Kontribusi jarak dari pelari teratas</p>
+            <div class="relative w-full h-56 sm:h-64">
+              <canvas id="pieProportionChart" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 2: HALAMAN KHUSUS ADMIN (Terbuka Setelah Login) -->
+    <div id="viewAdminPage" class="hidden space-y-6">
+      <section class="glass-panel rounded-2xl p-6 sm:p-8 max-w-2xl mx-auto border border-emeraldAcc/30">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-800">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emeraldAcc/15 text-emeraldAcc border border-emeraldAcc/30 mb-2">
+              Akses Admin Aktif
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Panel Admin Komunitas</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Kelola sinkronisasi data lari dari Google Spreadsheet.</p>
+          </div>
+          <button id="btnBackToDashboard" type="button" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-surfaceAlt hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+            &larr; Kembali ke Dashboard
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6">
+          <button id="btnRefreshLiveSheet" type="button" class="w-full inline-flex items-center justify-center gap-2.5 px-5 py-4 rounded-2xl text-sm font-bold bg-emeraldAcc hover:bg-emerald-400 text-slate-950 transition shadow-lg shadow-emeraldAcc/15 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Refresh Data Sheet</span>
+          </button>
+
+          <button id="btnOpenSyncModal" type="button" class="w-full inline-flex items-center justify-center gap-2.5 px-5 py-4 rounded-2xl text-sm font-bold bg-surface hover:bg-surfaceAlt text-cyanAcc border border-cyanAcc/30 transition cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Pengaturan Link Sheet</span>
+          </button>
+        </div>
+
+        <div class="pt-6 mt-6 border-t border-slate-800 flex items-center justify-between gap-3">
+          <span class="text-xs text-slate-400">Password admin aktif di sesi browser ini.</span>
+          <button id="btnAdminLogout" type="button" class="px-4 py-2 rounded-xl bg-roseAcc/15 hover:bg-roseAcc/25 text-roseAcc border border-roseAcc/30 text-xs font-semibold transition cursor-pointer">
+            Kunci / Logout Admin
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL: ADMIN LOGIN -->
+  <div id="adminAuthModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-sm w-full border border-slate-700/80 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Login Admin</h3>
+          <p class="text-xs text-slate-400">Masukkan password untuk membuka halaman admin.</p>
+        </div>
+        <button id="closeAdminAuthModal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-surfaceAlt transition cursor-pointer" aria-label="Tutup modal admin">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="adminLoginForm" class="p-5 space-y-4">
+        <div>
+          <label for="adminPasswordInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Password Admin</label>
+          <input id="adminPasswordInput" type="password" autocomplete="off" required placeholder="Masukkan password..." class="w-full rounded-xl bg-canvas border border-slate-700 focus:border-emeraldAcc focus:ring-2 focus:ring-emeraldAcc/20 text-sm text-white px-3.5 py-2.5 outline-none transition" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emeraldAcc hover:bg-emerald-400 text-slate-950 font-bold text-sm transition cursor-pointer">
+          Masuk ke Halaman Admin
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN CONTROL PANEL (Setelah Login) -->
+  <div id="adminPanelModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full border border-slate-700/80 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Panel Admin Komunitas</h3>
+          <p class="text-xs text-slate-400">Kelola sinkronisasi data dari Google Spreadsheet.</p>
+        </div>
+        <button id="closeAdminPanelModal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-surfaceAlt transition cursor-pointer" aria-label="Tutup panel admin">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3">
+        <button id="btnRefreshLiveSheet" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-emeraldAcc hover:bg-emerald-400 text-slate-950 transition shadow-lg shadow-emeraldAcc/15 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Refresh Data Sheet</span>
+        </button>
+
+        <button id="btnOpenSyncModal" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-surface hover:bg-surfaceAlt text-cyanAcc border border-cyanAcc/30 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>Pengaturan Link Sheet</span>
+        </button>
+
+        <button id="btnAdminLogout" type="button" class="w-full py-2.5 rounded-xl bg-roseAcc/15 hover:bg-roseAcc/25 text-roseAcc border border-roseAcc/30 text-xs font-semibold transition cursor-pointer mt-2">
+          Kunci / Logout Admin
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1: INPUT DATA STRAVA & ATUR GENDER ANGGOTA -->
+  <div id="manageModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-700/80">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-white">Kelola Aktivitas Strava &amp; Gender Anggota</h3>
+          <p class="text-xs text-slate-400">Perubahan tersimpan otomatis di browser (localStorage) perangkat ini.</p>
+        </div>
+        <button id="closeManageModal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-surfaceAlt transition cursor-pointer" aria-label="Tutup modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Inner Tabs -->
+      <div class="px-5 pt-3 border-b border-slate-800 flex gap-2 bg-canvas/40">
+        <button id="modalTabActivityBtn" type="button" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-emeraldAcc text-emeraldAcc cursor-pointer">
+          Tambah / Paste Aktivitas Strava
+        </button>
+        <button id="modalTabGenderBtn" type="button" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white cursor-pointer">
+          Atur Gender Anggota (<span id="memberCountSpan">0</span>)
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-6 flex-1">
+        <!-- Pane A: Add single or bulk paste Strava rows -->
+        <div id="modalPaneActivity" class="space-y-5">
+          <form id="singleActivityForm" class="bg-canvas/70 border border-slate-800 rounded-2xl p-4 space-y-3.5">
+            <div class="text-sm font-bold text-white">Tambah 1 Aktivitas Lari</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Nama Pelari *</label>
+                <input id="inpRunnerName" type="text" required placeholder="Contoh: Budi Santoso" class="w-full rounded-xl bg-surface border border-slate-700 px-3 py-2 text-sm text-white outline-none focus:border-emeraldAcc" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Gender *</label>
+                <select id="inpRunnerGender" class="w-full rounded-xl bg-surface border border-slate-700 px-3 py-2 text-sm text-white outline-none focus:border-emeraldAcc">
+                  <option value="Laki-laki">Laki-laki (Cowo)</option>
+                  <option value="Perempuan">Perempuan (Cewe)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Tanggal / Waktu *</label>
+                <input id="inpActivityDate" type="text" required value="2026-12-15T06:30:00.000+07:00" class="w-full rounded-xl bg-surface border border-slate-700 px-3 py-2 text-sm text-white outline-none focus:border-emeraldAcc" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Judul Aktivitas</label>
+                <input id="inpActivityName" type="text" value="Morning Run" class="w-full rounded-xl bg-surface border border-slate-700 px-3 py-2 text-sm text-white outline-none focus:border-emeraldAcc" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Lokasi</label>
+                <input id="inpActivityLocation" type="text" value="Serang" class="w-full rounded-xl bg-surface border border-slate-700 px-3 py-2 text-sm text-white outline-none focus:border-emeraldAcc" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Jarak (km) *</label>
+                <input id="inpActivityDistance" type="number" step="0.01" min="0.1" required placeholder="5.25" class="w-full rounded-xl bg-surface border border-slate-700 px-3 py-2 text-sm text-white outline-none focus:border-emeraldAcc" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Durasi (JJ:MM:DD atau menit) *</label>
+                <input id="inpActivityDuration" type="text" required placeholder="0:32:10 atau 32.17" class="w-full rounded-xl bg-surface border border-slate-700 px-3 py-2 text-sm text-white outline-none focus:border-emeraldAcc" />
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="w-full py-2 px-4 rounded-xl bg-emeraldAcc hover:bg-emerald-400 text-slate-950 font-bold text-sm transition cursor-pointer">
+                  + Simpan Aktivitas
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Bulk Paste Box -->
+          <div class="bg-canvas/70 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+              <div class="text-sm font-bold text-white">Bulk Paste Baris Data Strava / CSV</div>
+              <span class="text-[11px] text-slate-400">Format: Nama, Tanggal, Jarak (km), Durasi, Judul/Lokasi</span>
+            </div>
+            <textarea id="bulkPasteTextarea" rows="4" placeholder="Contoh (1 baris per aktivitas):&#10;indra setiawan, 2026-12-12T06:15:00.000+07:00, 6.50, 0:42:10, Morning Run&#10;ghea papin, 2026-12-12T17:00:00.000+07:00, 4.20, 0:34:00, Berlri Sore" class="w-full rounded-xl bg-surface border border-slate-700 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 outline-none focus:border-cyanAcc font-mono"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button id="btnImportBulk" type="button" class="px-4 py-2 rounded-xl bg-cyanAcc hover:bg-cyan-300 text-slate-950 font-bold text-xs sm:text-sm transition cursor-pointer">
+                Import Baris ke Data Lari
+              </button>
+              <button id="btnRestoreDefaultData" type="button" class="px-3.5 py-2 rounded-xl bg-roseAcc/15 hover:bg-roseAcc/25 text-roseAcc border border-roseAcc/30 font-semibold text-xs transition cursor-pointer">
+                Kembalikan 15 Data Awal Strava
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pane B: Gender Master List -->
+        <div id="modalPaneGender" class="hidden space-y-3">
+          <p class="text-xs text-slate-400">
+            Atur gender setiap anggota komunitas. Secara default 13 pelari awal diset <strong class="text-cyanAcc">Laki-laki</strong> dan <strong class="text-roseAcc">ghea papin</strong> diset <strong class="text-roseAcc">Perempuan</strong>.
+          </p>
+          <div id="genderListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-800 bg-canvas/60 flex items-center justify-end">
+        <button id="btnDoneManageModal" type="button" class="px-5 py-2 rounded-xl bg-surfaceAlt hover:bg-slate-700 text-white font-semibold text-sm transition cursor-pointer">
+          Selesai
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CONNECT GOOGLE SHEET / CSV -->
+  <div id="syncModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel rounded-2xl max-w-xl w-full border border-slate-700/80 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-white">Connect Google Sheet / CSV</h3>
+          <p class="text-xs text-slate-400">Sinkronkan data lari dari URL Google Sheet publik (CSV) atau file CSV lokal.</p>
+        </div>
+        <button id="closeSyncModal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-surfaceAlt transition cursor-pointer" aria-label="Tutup modal sync">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="space-y-2">
+          <label for="sheetCsvUrlInput" class="block text-xs font-semibold text-slate-300">
+            URL Google Sheet (Published as CSV) atau Link CSV Publik
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="sheetCsvUrlInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="flex-1 rounded-xl bg-canvas border border-slate-700 focus:border-cyanAcc px-3.5 py-2.5 text-xs sm:text-sm text-white outline-none" />
+            <button id="btnFetchSheetUrl" type="button" class="px-4 py-2.5 rounded-xl bg-cyanAcc hover:bg-cyan-300 text-slate-950 font-bold text-xs sm:text-sm transition shrink-0 cursor-pointer">
+              Muat URL
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Tips: Di Google Sheets, klik <em>File &rarr; Share &rarr; Publish to web</em>, pilih tab data lari dan format <strong>Comma-separated values (.csv)</strong>, lalu tempel tautannya di sini.
+          </p>
+        </div>
+
+        <div class="border-t border-slate-800 pt-4 flex flex-wrap items-center justify-between gap-3">
+          <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface hover:bg-surfaceAlt text-emeraldAcc border border-emeraldAcc/30 text-xs sm:text-sm font-semibold cursor-pointer transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Upload File .CSV</span>
+            <input id="csvFileInput" type="file" accept=".csv,text/csv" class="hidden" />
+          </label>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surfaceAlt hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Download CSV</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT DATA (15 AKTIVITAS STRAVA DESEMBER 2026) & STATE
+    // =========================================================================
+    const STORAGE_KEY = 'running_recap_komunitas_v1';
+    // Tempelkan URL Publish-to-Web CSV dari Google Sheet Anda di bawah ini
+    // agar setiap anggota yang membuka web otomatis mendapatkan data terbaru dari Spreadsheet:
+    const DEFAULT_SHEET_CSV_URL = '';
+
+    const INITIAL_ACTIVITIES = [
+      { id: 'act-1', athlete: '/athletes/138484987', activity: '/activities/21284437476', type: 'Run', location: 'Afternoon Run', name: 'indra setiawan', date: '2026-12-09T17:51:00.000+07:00', distance: 7.29, paceStr: '6.52', unit: 'km', durationStr: '0:50:10' },
+      { id: 'act-2', athlete: '/athletes/168885110', activity: '/activities/21284867891', type: 'Run', location: 'Evening Run', name: 'Bayu Bagastian', date: '2026-12-09T18:34:00.000+07:00', distance: 7.00, paceStr: '5.58', unit: 'km', durationStr: '0:41:47' },
+      { id: 'act-3', athlete: '/athletes/145707670', activity: '/activities/21291408632', type: 'Run', location: '104/200', name: 'Gilang Ramadhan', date: '2026-12-10T05:35:00.000+07:00', distance: 5.00, paceStr: '6.00', unit: 'km', durationStr: '0:30:04' },
+      { id: 'act-4', athlete: '/athletes/153149314', activity: '/activities/21291919382', type: 'Run', location: 'Morning Run', name: 'Reza Fauzan annas', date: '2026-12-10T06:22:00.000+07:00', distance: 5.01, paceStr: '8.14', unit: 'km', durationStr: '0:41:16' },
+      { id: 'act-5', athlete: '/athletes/176731486', activity: '/activities/21291912783', type: 'Run', location: 'P1 : Thursday Tempo', name: 'Shanggabuana Shama', date: '2026-12-10T06:25:00.000+07:00', distance: 6.03, paceStr: '5.21', unit: 'km', durationStr: '0:32:17' },
+      { id: 'act-6', athlete: '/athletes/165179079', activity: '/activities/21296122671', type: 'Run', location: 'Berlari Sore', name: 'Diki 90', date: '2026-12-10T16:35:00.000+07:00', distance: 10.11, paceStr: '7.24', unit: 'km', durationStr: '1:14:00' },
+      { id: 'act-7', athlete: '/athletes/144390487', activity: '/activities/21295365692', type: 'Run', location: 'Berlari Sore', name: 'Juli Ansori', date: '2026-12-10T16:41:00.000+07:00', distance: 6.31, paceStr: '6.50', unit: 'km', durationStr: '0:43:07' },
+      { id: 'act-8', athlete: '/athletes/118132161', activity: '/activities/21295368956', type: 'Run', location: 'Berlari Sore', name: 'ahyani 10', date: '2026-12-10T16:44:00.000+07:00', distance: 8.00, paceStr: '4.57', unit: 'km', durationStr: '0:39:36' },
+      { id: 'act-9', athlete: '/athletes/148024714', activity: '/activities/21296322224', type: 'Run', location: 'Berlari Sore', name: 'Chingnan _', date: '2026-12-10T16:52:00.000+07:00', distance: 7.09, paceStr: '6.54', unit: 'km', durationStr: '0:48:56' },
+      { id: 'act-10', athlete: '/athletes/121836674', activity: '/activities/21297384486', type: 'Run', location: 'Berlari Sore', name: 'Salim -', date: '2026-12-10T16:59:00.000+07:00', distance: 5.07, paceStr: '7.31', unit: 'km', durationStr: '0:38:08' },
+      { id: 'act-11', athlete: '/athletes/198132814', activity: '/activities/21295568165', type: 'Run', location: 'Berlari Sore', name: 'ghea papin', date: '2026-12-10T17:08:00.000+07:00', distance: 3.32, paceStr: '8.33', unit: 'km', durationStr: '0:28:27' },
+      { id: 'act-12', athlete: '/athletes/194534584', activity: '/activities/21295535855', type: 'Run', location: 'Berlari Sore', name: 'Aan .', date: '2026-12-10T17:22:00.000+07:00', distance: 3.66, paceStr: '6.43', unit: 'km', durationStr: '0:24:36' },
+      { id: 'act-13', athlete: '/athletes/170891143', activity: '/activities/21297297159', type: 'Run', location: 'Berlari Sore', name: 'Muhammad ahdi sidki', date: '2026-12-10T18:52:00.000+07:00', distance: 10.38, paceStr: '9.29', unit: 'km', durationStr: '1:38:00' },
+      { id: 'act-14', athlete: '/athletes/195994703', activity: '/activities/21296843473', type: 'Run', location: 'Berlari Sore', name: 'Muhammad Azka', date: '2026-12-10T19:02:00.000+07:00', distance: 5.39, paceStr: '8.25', unit: 'km', durationStr: '0:45:28' },
+      { id: 'act-15', athlete: '/athletes/195994703', activity: '/activities/21297439670', type: 'Run', location: 'Terobos hujan', name: 'Muhammad Azka', date: '2026-12-10T19:56:00.000+07:00', distance: 6.21, paceStr: '8.33', unit: 'km', durationStr: '0:53:06' }
+    ];
+
+    const INITIAL_GENDERS = {
+      'indra setiawan': 'Laki-laki',
+      'Bayu Bagastian': 'Laki-laki',
+      'Gilang Ramadhan': 'Laki-laki',
+      'Reza Fauzan annas': 'Laki-laki',
+      'Shanggabuana Shama': 'Laki-laki',
+      'Diki 90': 'Laki-laki',
+      'Juli Ansori': 'Laki-laki',
+      'ahyani 10': 'Laki-laki',
+      'Chingnan _': 'Laki-laki',
+      'Salim -': 'Laki-laki',
+      'ghea papin': 'Perempuan',
+      'Aan .': 'Laki-laki',
+      'Muhammad ahdi sidki': 'Laki-laki',
+      'Muhammad Azka': 'Laki-laki'
+    };
+
+    const state = {
+      activities: structuredClone(INITIAL_ACTIVITIES),
+      genders: { ...INITIAL_GENDERS },
+      sheetUrl: DEFAULT_SHEET_CSV_URL,
+      filters: {
+        month: 'ALL',
+        gender: 'ALL',
+        sortBy: 'distance',
+        search: ''
+      }
+    };
+
+    // =========================================================================
+    // 2. TOAST, STORAGE & FORMATTING HELPERS
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-emerald-950/95 border-emeraldAcc/40 text-emerald-200',
+        error: 'bg-rose-950/95 border-roseAcc/40 text-rose-200',
+        info: 'bg-surface/95 border-cyanAcc/40 text-cyan-100'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-xl backdrop-blur transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.activities) && parsed.activities.length) {
+          state.activities = parsed.activities;
+        }
+        if (parsed.genders && typeof parsed.genders === 'object') {
+          state.genders = { ...INITIAL_GENDERS, ...parsed.genders };
+        }
+        if (typeof parsed.sheetUrl === 'string') {
+          state.sheetUrl = parsed.sheetUrl;
+        }
+      } catch (err) {
+        console.warn('Gagal membaca localStorage, menggunakan data bawaan:', err);
+      }
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          activities: state.activities,
+          genders: state.genders,
+          sheetUrl: state.sheetUrl
+        }));
+      } catch (err) {
+        console.warn('Gagal menyimpan ke localStorage:', err);
+      }
+    }
+
+    function formatIdNumber(num, decimals = 2) {
+      const n = Number(num) || 0;
+      return n.toLocaleString('id-ID', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function parseDurationToMinutes(raw) {
+      if (typeof raw === 'number') return raw > 0 ? raw : 0;
+      const str = String(raw || '').trim();
+      if (!str) return 0;
+      if (str.includes(':')) {
+        const parts = str.split(':').map(p => parseFloat(p) || 0);
+        if (parts.length === 3) {
+          return parts[0] * 60 + parts[1] + parts[2] / 60;
+        }
+        if (parts.length === 2) {
+          return parts[0] + parts[1] / 60;
+        }
+      }
+      const num = parseFloat(str.replace(',', '.'));
+      return Number.isNaN(num) || num < 0 ? 0 : num;
+    }
+
+    function formatMinutesToDuration(mins) {
+      const totalSeconds = Math.max(0, Math.round((Number(mins) || 0) * 60));
+      const h = Math.floor(totalSeconds / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      const s = totalSeconds % 60;
+      return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function getMonthInfo(dateStr) {
+      const monthNames = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const match = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (match) {
+        const y = match[1];
+        const mIdx = Math.max(0, Math.min(11, parseInt(match[2], 10) - 1));
+        return {
+          key: `${y}-${match[2]}`,
+          label: `${monthNames[mIdx]} ${y}`,
+          shortDate: `${match[3]}/${match[2]}/${y}`
+        };
+      }
+      const d = new Date(dateStr);
+      if (!Number.isNaN(d.getTime())) {
+        const y = d.getFullYear();
+        const mIdx = d.getMonth();
+        const mStr = String(mIdx + 1).padStart(2, '0');
+        const dStr = String(d.getDate()).padStart(2, '0');
+        return {
+          key: `${y}-${mStr}`,
+          label: `${monthNames[mIdx]} ${y}`,
+          shortDate: `${dStr}/${mStr}/${y}`
+        };
+      }
+      return { key: 'unknown', label: 'Lainnya', shortDate: '-' };
+    }
+
+    // =========================================================================
+    // 3. ENRICHMENT, FILTERING & LEADERBOARD AGGREGATION
+    // =========================================================================
+    function enrichActivities() {
+      return state.activities.map(act => {
+        const name = (act.name || 'Pelari').trim();
+        const distance = Number(act.distance) || 0;
+        const durationMins = parseDurationToMinutes(act.durationStr);
+        const paceMinPerKm = distance > 0 && durationMins > 0 ? durationMins / distance : 0;
+        const stravaPaceNum = parseFloat(String(act.paceStr || '').replace(',', '.'));
+        const fastestPaceVal = !Number.isNaN(stravaPaceNum) && stravaPaceNum > 0 ? stravaPaceNum : paceMinPerKm;
+        const mInfo = getMonthInfo(act.date);
+        const gender = state.genders[name] || 'Laki-laki';
+
+        return {
+          ...act,
+          name,
+          distance,
+          durationMins,
+          durationDisplay: act.durationStr || formatMinutesToDuration(durationMins),
+          paceMinPerKm,
+          fastestPaceVal,
+          monthKey: mInfo.key,
+          monthLabel: mInfo.label,
+          shortDate: mInfo.shortDate,
+          gender
+        };
+      });
+    }
+
+    function syncMonthDropdown(allEnriched) {
+      const sel = document.getElementById('filterMonth');
+      if (!sel) return;
+      const monthMap = new Map();
+      allEnriched.forEach(a => {
+        if (a.monthKey && a.monthKey !== 'unknown') {
+          monthMap.set(a.monthKey, a.monthLabel);
+        }
+      });
+
+      const currentVal = state.filters.month || 'ALL';
+      const sortedEntries = Array.from(monthMap.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+
+      sel.innerHTML = `<option value="ALL">Semua Bulan</option>` +
+        sortedEntries.map(([k, lbl]) => `<option value="${escapeHtml(k)}">${escapeHtml(lbl)}</option>`).join('');
+
+      if (currentVal === 'ALL' || monthMap.has(currentVal)) {
+        sel.value = currentVal;
+      } else {
+        state.filters.month = 'ALL';
+        sel.value = 'ALL';
+      }
+    }
+
+    function getFilteredActivities(allEnriched) {
+      return allEnriched.filter(a => {
+        if (state.filters.month !== 'ALL' && a.monthKey !== state.filters.month) return false;
+        if (state.filters.gender !== 'ALL' && a.gender !== state.filters.gender) return false;
+        return true;
+      });
+    }
+
+    function buildLeaderboard(filtered, sortBy) {
+      const map = new Map();
+      filtered.forEach(act => {
+        if (!map.has(act.name)) {
+          map.set(act.name, {
+            name: act.name,
+            gender: act.gender,
+            totalDistance: 0,
+            totalDurationMins: 0,
+            sessions: 0,
+            fastestPace: Infinity
+          });
+        }
+        const entry = map.get(act.name);
+        entry.totalDistance += act.distance;
+        entry.totalDurationMins += act.durationMins;
+        entry.sessions += 1;
+        if (act.fastestPaceVal > 0 && act.fastestPaceVal < entry.fastestPace) {
+          entry.fastestPace = act.fastestPaceVal;
+        }
+      });
+
+      const list = Array.from(map.values()).map(item => ({
+        ...item,
+        avgPace: item.totalDistance > 0 ? item.totalDurationMins / item.totalDistance : 0,
+        fastestPace: item.fastestPace === Infinity ? 0 : item.fastestPace
+      }));
+
+      list.sort((a, b) => {
+        if (sortBy === 'fastestPace') {
+          const ap = a.fastestPace > 0 ? a.fastestPace : 9999;
+          const bp = b.fastestPace > 0 ? b.fastestPace : 9999;
+          return ap - bp || b.totalDistance - a.totalDistance;
+        }
+        if (sortBy === 'sessions') {
+          return b.sessions - a.sessions || b.totalDistance - a.totalDistance;
+        }
+        return b.totalDistance - a.totalDistance || b.sessions - a.sessions;
+      });
+
+      return list;
+    }
+
+    function computeKpis(filtered, leaderboard) {
+      const totalDistance = filtered.reduce((s, a) => s + a.distance, 0);
+      const totalDurationMins = filtered.reduce((s, a) => s + a.durationMins, 0);
+      const totalSessions = filtered.length;
+      const activeRunners = leaderboard.length;
+      const avgPace = totalDistance > 0 ? totalDurationMins / totalDistance : 0;
+      const maleCount = leaderboard.filter(r => r.gender === 'Laki-laki').length;
+      const femaleCount = leaderboard.filter(r => r.gender === 'Perempuan').length;
+      return { totalDistance, totalSessions, activeRunners, avgPace, maleCount, femaleCount };
+    }
+
+    // =========================================================================
+    // 4. DOM RENDERERS (KPI, LEADERBOARD & ACTIVITIES)
+    // =========================================================================
+    function renderKpis(kpis) {
+      document.getElementById('kpiDistance').textContent = `${formatIdNumber(kpis.totalDistance, 2)} km`;
+      document.getElementById('kpiSessions').textContent = `${kpis.totalSessions} Sesi`;
+      document.getElementById('kpiRunners').textContent = `${kpis.activeRunners} Pelari`;
+      document.getElementById('kpiRunnersSub').textContent = `${kpis.maleCount} Laki-laki • ${kpis.femaleCount} Perempuan`;
+      document.getElementById('kpiAvgPace').textContent = `${formatIdNumber(kpis.avgPace, 2)} mnt/km`;
+
+      const statusEl = document.getElementById('dataSyncStatus');
+      if (statusEl) {
+        const monthSel = document.getElementById('filterMonth');
+        const activeMonthLabel = monthSel && monthSel.selectedOptions[0] ? monthSel.selectedOptions[0].textContent : 'Semua Bulan';
+        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyanAcc"></span>${kpis.totalSessions} Aktivitas • ${escapeHtml(activeMonthLabel)}`;
+      }
+    }
+
+    function renderLeaderboard(leaderboard) {
+      const tbody = document.getElementById('leaderboardBody');
+      const countBadge = document.getElementById('leaderboardCountBadge');
+      const caption = document.getElementById('leaderboardCaption');
+
+      const sortLabels = {
+        distance: 'Total Jarak (km)',
+        fastestPace: 'Fastest Pace',
+        sessions: 'Jumlah Lari'
+      };
+      if (caption) caption.textContent = `Diurutkan berdasarkan ${sortLabels[state.filters.sortBy] || 'Total Jarak (km)'}`;
+      if (countBadge) countBadge.textContent = `${leaderboard.length} Pelari`;
+      if (!tbody) return;
+
+      if (!leaderboard.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400 text-sm">Tidak ada data pelari untuk filter yang dipilih.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = leaderboard.map((r, idx) => {
+        const rank = idx + 1;
+        let rankBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold bg-surfaceAlt text-slate-300">${rank}</span>`;
+        if (rank === 1) rankBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/40">1</span>`;
+        else if (rank === 2) rankBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold bg-slate-300/20 text-slate-100 border border-slate-300/40">2</span>`;
+        else if (rank === 3) rankBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold bg-orange-400/20 text-orange-300 border border-orange-400/40">3</span>`;
+
+        const isFemale = r.gender === 'Perempuan';
+        const genderChip = isFemale
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-roseAcc/15 text-rose-300 border border-roseAcc/30">Perempuan</span>`
+          : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cyanAcc/15 text-cyan-300 border border-cyanAcc/30">Laki-laki</span>`;
+
+        return `
+          <tr class="hover:bg-surfaceAlt/50 transition">
+            <td class="py-3 px-3 sm:px-4 text-center">${rankBadge}</td>
+            <td class="py-3 px-3 sm:px-4 font-semibold text-white whitespace-nowrap">${escapeHtml(r.name)}</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">${genderChip}</td>
+            <td class="py-3 px-3 sm:px-4 text-right font-bold text-emeraldAcc whitespace-nowrap">${formatIdNumber(r.totalDistance, 2)} km</td>
+            <td class="py-3 px-3 text-center font-semibold text-slate-200">${r.sessions}</td>
+            <td class="py-3 px-3 text-right text-cyan-300 whitespace-nowrap">${formatIdNumber(r.fastestPace, 2)}</td>
+            <td class="py-3 px-3 sm:px-4 text-right text-slate-300 whitespace-nowrap">${formatIdNumber(r.avgPace, 2)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderActivitiesTable(filtered) {
+      const tbody = document.getElementById('activitiesBody');
+      const countLabel = document.getElementById('activitiesCountLabel');
+      if (countLabel) countLabel.textContent = `${filtered.length} Aktivitas`;
+      if (!tbody) return;
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-sm">Belum ada aktivitas sesuai filter.</td></tr>`;
+        return;
+      }
+
+      const sorted = [...filtered].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      tbody.innerHTML = sorted.map(a => {
+        const isFemale = a.gender === 'Perempuan';
+        const genderText = isFemale
+          ? `<span class="text-rose-300 font-semibold">Cewe</span>`
+          : `<span class="text-cyan-300 font-semibold">Cowo</span>`;
+
+        return `
+          <tr class="hover:bg-surfaceAlt/40 transition">
+            <td class="py-2.5 px-4 text-slate-400 whitespace-nowrap">${escapeHtml(a.shortDate)}</td>
+            <td class="py-2.5 px-4 font-semibold text-white whitespace-nowrap">${escapeHtml(a.name)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">${genderText}</td>
+            <td class="py-2.5 px-4 text-slate-200 whitespace-nowrap">${escapeHtml(a.location || a.type || 'Run')}</td>
+            <td class="py-2.5 px-3 text-slate-400 whitespace-nowrap">${escapeHtml(a.monthLabel)}</td>
+            <td class="py-2.5 px-4 text-right font-semibold text-emeraldAcc whitespace-nowrap">${formatIdNumber(a.distance, 2)} km</td>
+            <td class="py-2.5 px-4 text-right text-slate-300 whitespace-nowrap">${escapeHtml(a.durationDisplay)}</td>
+            <td class="py-2.5 px-4 text-right text-cyan-300 whitespace-nowrap">${formatIdNumber(a.paceMinPerKm, 2)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. CANVAS VISUALIZATIONS (BAR & PIE CHART — OFFLINE-SAFE)
+    // =========================================================================
+    function setupHiDpiCanvas(canvas) {
+      if (!canvas) return null;
+      const parent = canvas.parentElement;
+      const rect = parent ? parent.getBoundingClientRect() : { width: 480, height: 280 };
+      const width = Math.max(240, Math.floor(rect.width || 480));
+      const height = Math.max(180, Math.floor(rect.height || 280));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return null;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, width, height };
+    }
+
+    function drawBarChartCanvas(leaderboard) {
+      const canvas = document.getElementById('barDistanceChart');
+      const setup = setupHiDpiCanvas(canvas);
+      if (!setup) return;
+      const { ctx, width, height } = setup;
+
+      ctx.clearRect(0, 0, width, height);
+
+      if (!leaderboard || !leaderboard.length) {
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '600 13px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Belum ada data jarak untuk ditampilkan', width / 2, height / 2);
+        return;
+      }
+
+      const items = leaderboard.slice(0, 12);
+      const maxVal = Math.max(...items.map(r => r.totalDistance), 1);
+      const niceMax = Math.ceil(maxVal * 1.12);
+
+      const padLeft = Math.min(135, Math.max(90, Math.floor(width * 0.28)));
+      const padRight = 56;
+      const padTop = 14;
+      const padBottom = 28;
+      const plotW = Math.max(80, width - padLeft - padRight);
+      const plotH = Math.max(80, height - padTop - padBottom);
+
+      // Grid lines & X-axis labels
+      const ticks = 4;
+      ctx.font = '500 11px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+
+      for (let t = 0; t <= ticks; t++) {
+        const ratio = t / ticks;
+        const x = padLeft + plotW * ratio;
+        const val = niceMax * ratio;
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, padTop);
+        ctx.lineTo(x, padTop + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillText(`${formatIdNumber(val, 1)}`, x, padTop + plotH + 7);
+      }
+
+      const slotH = plotH / items.length;
+      const barH = Math.min(22, Math.max(10, slotH * 0.62));
+
+      items.forEach((runner, idx) => {
+        const yCenter = padTop + slotH * idx + slotH / 2;
+        const yBar = yCenter - barH / 2;
+        const barW = Math.max(4, (runner.totalDistance / niceMax) * plotW);
+        const isFemale = runner.gender === 'Perempuan';
+        const color = isFemale ? '#F43F5E' : '#10B981';
+
+        // Runner label on Y-axis
+        let labelName = runner.name;
+        if (labelName.length > 16) {
+          labelName = `${labelName.slice(0, 15)}…`;
+        }
+        ctx.fillStyle = '#E2E8F0';
+        ctx.font = '600 11px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(labelName, padLeft - 10, yCenter);
+
+        // Rounded horizontal bar
+        const r = Math.min(5, barH / 2, barW / 2);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, yBar);
+        ctx.lineTo(padLeft + barW - r, yBar);
+        ctx.quadraticCurveTo(padLeft + barW, yBar, padLeft + barW, yBar + r);
+        ctx.lineTo(padLeft + barW, yBar + barH - r);
+        ctx.quadraticCurveTo(padLeft + barW, yBar + barH, padLeft + barW - r, yBar + barH);
+        ctx.lineTo(padLeft, yBar + barH);
+        ctx.closePath();
+        ctx.fill();
+
+        // Value label at bar end
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = '700 11px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${formatIdNumber(runner.totalDistance, 2)} km`, padLeft + barW + 7, yCenter);
+      });
+    }
+
+    function drawPieChartCanvas(leaderboard) {
+      const canvas = document.getElementById('pieProportionChart');
+      const setup = setupHiDpiCanvas(canvas);
+      if (!setup) return;
+      const { ctx, width, height } = setup;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const totalDist = (leaderboard || []).reduce((sum, r) => sum + r.totalDistance, 0);
+      if (!leaderboard || !leaderboard.length || totalDist <= 0) {
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '600 13px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Belum ada proporsi jarak', width / 2, height / 2);
+        return;
+      }
+
+      const top6 = leaderboard.slice(0, 6);
+      const restDist = leaderboard.slice(6).reduce((s, r) => s + r.totalDistance, 0);
+      const palette = ['#10B981', '#38BDF8', '#F43F5E', '#F59E0B', '#A855F7', '#14B8A6'];
+
+      const slices = top6.map((runner, i) => ({
+        label: runner.name,
+        value: runner.totalDistance,
+        color: palette[i % palette.length]
+      }));
+
+      if (restDist > 0) {
+        slices.push({
+          label: 'Lainnya',
+          value: restDist,
+          color: '#475569'
+        });
+      }
+
+      const isNarrow = width < 400;
+      const legendW = isNarrow ? 0 : Math.min(180, Math.floor(width * 0.42));
+      const pieAreaW = width - legendW;
+      const pieAreaH = isNarrow ? Math.max(120, height - 76) : height;
+
+      const cx = pieAreaW / 2;
+      const cy = pieAreaH / 2;
+      const radius = Math.max(36, Math.min(pieAreaW, pieAreaH) * 0.4);
+
+      let startAngle = -Math.PI / 2;
+      slices.forEach(slice => {
+        const angle = (slice.value / totalDist) * Math.PI * 2;
+        const endAngle = startAngle + angle;
+
+        ctx.fillStyle = slice.color;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#161E2E';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Percentage label inside slice if large enough
+        const pct = (slice.value / totalDist) * 100;
+        if (pct >= 7) {
+          const midAngle = startAngle + angle / 2;
+          const lx = cx + Math.cos(midAngle) * (radius * 0.62);
+          const ly = cy + Math.sin(midAngle) * (radius * 0.62);
+          ctx.fillStyle = '#0B0F17';
+          ctx.font = '800 10px Inter, system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${Math.round(pct)}%`, lx, ly);
+        }
+
+        startAngle = endAngle;
+      });
+
+      // Legend rendering
+      if (!isNarrow) {
+        const legendX = pieAreaW + 8;
+        const rowH = Math.min(28, Math.max(20, (height - 16) / slices.length));
+        const startY = Math.max(10, (height - slices.length * rowH) / 2);
+
+        slices.forEach((slice, i) => {
+          const y = startY + i * rowH + rowH / 2;
+          const pct = ((slice.value / totalDist) * 100).toFixed(1);
+
+          ctx.fillStyle = slice.color;
+          ctx.beginPath();
+          ctx.arc(legendX + 5, y, 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          let shortLabel = slice.label;
+          if (shortLabel.length > 13) shortLabel = `${shortLabel.slice(0, 12)}…`;
+
+          ctx.fillStyle = '#E2E8F0';
+          ctx.font = '600 11px Inter, system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${shortLabel}`, legendX + 16, y);
+
+          ctx.fillStyle = '#94A3B8';
+          ctx.font = '500 10px Inter, system-ui, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${pct}%`, width - 6, y);
+        });
+      } else {
+        const baseLegendY = pieAreaH + 8;
+        slices.slice(0, 4).forEach((slice, i) => {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
+          const lx = 10 + col * (width / 2);
+          const ly = baseLegendY + row * 18;
+          ctx.fillStyle = slice.color;
+          ctx.fillRect(lx, ly, 8, 8);
+          ctx.fillStyle = '#CBD5E1';
+          ctx.font = '500 10px Inter, system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(`${slice.label.slice(0, 12)} (${((slice.value / totalDist) * 100).toFixed(0)}%)`, lx + 12, ly - 1);
+        });
+      }
+    }
+
+    function updateCharts(leaderboard) {
+      try {
+        drawBarChartCanvas(leaderboard);
+        drawPieChartCanvas(leaderboard);
+      } catch (err) {
+        console.error('Gagal menggambar grafik canvas:', err);
+      }
+    }
+
+    // =========================================================================
+    // 6. ESCAPE, GENDER MANAGER, CSV PARSER & EXPORT
+    // =========================================================================
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderGenderManagerList() {
+      const container = document.getElementById('genderListContainer');
+      const countSpan = document.getElementById('memberCountSpan');
+      if (!container) return;
+
+      const namesSet = new Set(Object.keys(state.genders || {}));
+      state.activities.forEach(act => {
+        const clean = (act.name || '').trim();
+        if (clean) {
+          namesSet.add(clean);
+          if (!state.genders[clean]) state.genders[clean] = 'Laki-laki';
+        }
+      });
+
+      const names = Array.from(namesSet).sort((a, b) => a.localeCompare(b, 'id'));
+      if (countSpan) countSpan.textContent = String(names.length);
+
+      if (!names.length) {
+        container.innerHTML = `<p class="text-xs text-slate-400 col-span-2">Belum ada nama pelari terdaftar.</p>`;
+        return;
+      }
+
+      container.innerHTML = names.map(name => {
+        const currentGender = state.genders[name] || 'Laki-laki';
+        return `
+          <div class="flex items-center justify-between gap-3 bg-surface/90 border border-slate-800 rounded-xl px-3.5 py-2.5">
+            <span class="text-xs sm:text-sm font-semibold text-white truncate" title="${escapeHtml(name)}">${escapeHtml(name)}</span>
+            <select data-runner-gender="${escapeHtml(name)}" class="runner-gender-select rounded-lg bg-canvas border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-100 outline-none focus:border-emeraldAcc shrink-0">
+              <option value="Laki-laki" ${currentGender === 'Laki-laki' ? 'selected' : ''}>Laki-laki</option>
+              <option value="Perempuan" ${currentGender === 'Perempuan' ? 'selected' : ''}>Perempuan</option>
+            </select>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.runner-gender-select').forEach(sel => {
+        sel.addEventListener('change', e => {
+          const runnerName = e.target.getAttribute('data-runner-gender');
+          if (!runnerName) return;
+          state.genders[runnerName] = e.target.value;
+          saveToStorage();
+          refreshAll();
+          showToast(`Gender ${runnerName} diubah menjadi ${e.target.value}.`, 'success');
+        });
+      });
+    }
+
+    function splitCsvLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function parseCsvText(rawText) {
+      const lines = String(rawText || '')
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      const imported = [];
+      lines.forEach((line, idx) => {
+        const cols = splitCsvLine(line);
+        if (!cols.length) return;
+
+        // Skip header row if detected
+        const firstLower = cols[0].toLowerCase();
+        if (idx === 0 && (firstLower === 'athlete' || firstLower === 'nama' || firstLower === 'name' || firstLower === 'tanggal')) {
+          return;
+        }
+
+        // Case A: Full Strava export format (10-16 columns: Athlete, Activity, Type, Location, Name, Date, Distance, Pace, Unit, Duration, ..., Gender di kolom P / indeks 15)
+        if (cols.length >= 10 && cols[0].startsWith('/athletes/')) {
+          const name = (cols[4] || 'Pelari').trim();
+          const date = (cols[5] || '2026-12-10T06:00:00.000+07:00').trim();
+          const distance = parseFloat(String(cols[6] || '0').replace(',', '.')) || 0;
+          const paceStr = (cols[7] || '').trim();
+          const unit = (cols[8] || 'km').trim();
+          const durationStr = (cols[9] || '0:30:00').trim();
+          const location = (cols[3] || 'Run').trim();
+          const sheetGender = (cols[15] || '').trim();
+
+          if (name && distance > 0) {
+            imported.push({
+              id: `csv-${Date.now()}-${idx}`,
+              athlete: cols[0],
+              activity: cols[1] || '',
+              type: cols[2] || 'Run',
+              location,
+              name,
+              date,
+              distance,
+              paceStr,
+              unit,
+              durationStr,
+              genderFromSheet: (sheetGender === 'Laki-laki' || sheetGender === 'Perempuan') ? sheetGender : ''
+            });
+          }
+          return;
+        }
+
+        // Case B: Simple format: Nama, Tanggal, Jarak (km), Durasi, Judul/Lokasi
+        if (cols.length >= 3) {
+          const name = cols[0];
+          const date = cols[1] || '2026-12-15T06:30:00.000+07:00';
+          const distance = parseFloat(String(cols[2]).replace(',', '.')) || 0;
+          const durationRaw = cols[3] || '0:30:00';
+          const location = cols[4] || 'Run';
+          const parsedMins = parseDurationToMinutes(durationRaw);
+          const durationStr = durationRaw.includes(':') ? durationRaw : formatMinutesToDuration(parsedMins);
+
+          if (name && distance > 0) {
+            imported.push({
+              id: `csv-${Date.now()}-${idx}`,
+              athlete: '',
+              activity: '',
+              type: 'Run',
+              location,
+              name,
+              date,
+              distance,
+              paceStr: '',
+              unit: 'km',
+              durationStr
+            });
+          }
+        }
+      });
+
+      return imported;
+    }
+
+    function exportActivitiesToCsv() {
+      try {
+        const enriched = enrichActivities();
+        const headers = ['Nama Pelari', 'Gender', 'Tanggal', 'Bulan', 'Lokasi', 'Jarak (km)', 'Durasi', 'Pace (mnt/km)'];
+        const rows = enriched.map(item => [
+          item.name,
+          item.gender,
+          item.date,
+          item.monthLabel,
+          item.location,
+          item.distance.toFixed(2),
+          item.durationDisplay,
+          item.paceMinPerKm > 0 ? item.paceMinPerKm.toFixed(2) : '0.00'
+        ]);
+
+        const csvContent = [headers, ...rows]
+          .map(r => r.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+          .join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'running-recap-komunitas.csv';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('File CSV berhasil diunduh.', 'success');
+      } catch (err) {
+        console.error('Gagal export CSV:', err);
+        showToast('Gagal mengekspor data CSV.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 7. MAIN REFRESH & EVENT BINDINGS
+    // =========================================================================
+    function refreshAll() {
+      try {
+        const allEnriched = enrichActivities();
+        syncMonthDropdown(allEnriched);
+
+        const filtered = getFilteredActivities(allEnriched);
+        const leaderboard = buildLeaderboard(filtered, state.filters.sortBy);
+        const kpis = computeKpis(filtered, leaderboard);
+
+        renderKpis(kpis);
+        renderLeaderboard(leaderboard);
+        renderActivitiesTable(filtered);
+        updateCharts(leaderboard);
+        renderGenderManagerList();
+      } catch (err) {
+        console.error('Error pada refreshAll:', err);
+        showToast('Terjadi kendala saat memperbarui tampilan dashboard.', 'error');
+      }
+    }
+
+    function bindEvents() {
+      // Filter inputs
+      document.getElementById('filterMonth').addEventListener('change', e => {
+        state.filters.month = e.target.value;
+        refreshAll();
+      });
+
+      document.getElementById('filterGender').addEventListener('change', e => {
+        state.filters.gender = e.target.value;
+        refreshAll();
+      });
+
+      document.getElementById('sortBy').addEventListener('change', e => {
+        state.filters.sortBy = e.target.value;
+        refreshAll();
+      });
+
+      document.getElementById('btnResetFilters').addEventListener('click', () => {
+        state.filters = { month: 'ALL', gender: 'ALL', sortBy: 'distance', search: '' };
+        document.getElementById('filterMonth').value = 'ALL';
+        document.getElementById('filterGender').value = 'ALL';
+        document.getElementById('sortBy').value = 'distance';
+        refreshAll();
+        showToast('Semua filter dikembalikan ke awal.', 'info');
+      });
+
+      // Redraw canvas charts on window resize
+      window.addEventListener('resize', () => {
+        try {
+          const allEnriched = enrichActivities();
+          const filtered = getFilteredActivities(allEnriched);
+          const leaderboard = buildLeaderboard(filtered, state.filters.sortBy);
+          updateCharts(leaderboard);
+        } catch (err) {
+          console.error('Resize chart error:', err);
+        }
+      });
+
+      // Admin Login & Page Navigation Controls
+      const ADMIN_PASS = 'Runners123';
+      let isAdminUnlocked = false;
+      const adminAuthModal = document.getElementById('adminAuthModal');
+      const adminPasswordInput = document.getElementById('adminPasswordInput');
+      const viewDashboard = document.getElementById('viewDashboard');
+      const viewAdminPage = document.getElementById('viewAdminPage');
+
+      function showAdminPage() {
+        if (viewDashboard) viewDashboard.classList.add('hidden');
+        if (viewAdminPage) viewAdminPage.classList.remove('hidden');
+      }
+
+      function showDashboardPage() {
+        if (viewAdminPage) viewAdminPage.classList.add('hidden');
+        if (viewDashboard) viewDashboard.classList.remove('hidden');
+        refreshAll();
+      }
+
+      document.getElementById('btnAdminLogin').addEventListener('click', () => {
+        if (isAdminUnlocked) {
+          showAdminPage();
+        } else {
+          adminPasswordInput.value = '';
+          adminAuthModal.classList.remove('hidden');
+          setTimeout(() => adminPasswordInput.focus(), 50);
+        }
+      });
+
+      document.getElementById('closeAdminAuthModal').addEventListener('click', () => adminAuthModal.classList.add('hidden'));
+      document.getElementById('btnBackToDashboard').addEventListener('click', showDashboardPage);
+
+      document.getElementById('adminLoginForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (adminPasswordInput.value === ADMIN_PASS) {
+          isAdminUnlocked = true;
+          adminAuthModal.classList.add('hidden');
+          showAdminPage();
+          showToast('Berhasil masuk ke halaman Admin.', 'success');
+        } else {
+          showToast('Password admin salah!', 'error');
+          adminPasswordInput.value = '';
+          adminPasswordInput.focus();
+        }
+      });
+
+      document.getElementById('btnAdminLogout').addEventListener('click', () => {
+        isAdminUnlocked = false;
+        showDashboardPage();
+        showToast('Panel admin dikunci.', 'info');
+      });
+
+      const mTabAct = document.getElementById('modalTabActivityBtn');
+      const mTabGen = document.getElementById('modalTabGenderBtn');
+      const mPaneAct = document.getElementById('modalPaneActivity');
+      const mPaneGen = document.getElementById('modalPaneGender');
+
+      mTabAct.addEventListener('click', () => {
+        mTabAct.className = 'px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-emeraldAcc text-emeraldAcc cursor-pointer';
+        mTabGen.className = 'px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white cursor-pointer';
+        mPaneAct.classList.remove('hidden');
+        mPaneGen.classList.add('hidden');
+      });
+
+      mTabGen.addEventListener('click', () => {
+        mTabGen.className = 'px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-emeraldAcc text-emeraldAcc cursor-pointer';
+        mTabAct.className = 'px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white cursor-pointer';
+        mPaneGen.classList.remove('hidden');
+        mPaneAct.classList.add('hidden');
+      });
+
+      // Add single activity
+      document.getElementById('singleActivityForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('inpRunnerName').value.trim();
+        const gender = document.getElementById('inpRunnerGender').value;
+        const date = document.getElementById('inpActivityDate').value.trim();
+        const location = document.getElementById('inpActivityLocation').value.trim() || 'Run';
+        const actName = document.getElementById('inpActivityName').value.trim() || location;
+        const distance = parseFloat(document.getElementById('inpActivityDistance').value);
+        const durationRaw = document.getElementById('inpActivityDuration').value.trim();
+
+        if (!name || Number.isNaN(distance) || distance <= 0) {
+          showToast('Mohon isi nama pelari dan jarak yang valid.', 'error');
+          return;
+        }
+
+        const parsedMins = parseDurationToMinutes(durationRaw);
+        const durationDisplay = durationRaw.includes(':')
+          ? durationRaw
+          : formatMinutesToDuration(parsedMins);
+
+        state.genders[name] = gender;
+        state.activities.push({
+          id: `act-${Date.now()}`,
+          athlete: '',
+          activity: '',
+          type: 'Run',
+          location,
+          name: actName ? name : name,
+          date: date || '2026-12-15T06:30:00.000+07:00',
+          distance,
+          paceStr: '',
+          unit: 'km',
+          durationStr: durationDisplay
+        });
+
+        saveToStorage();
+        refreshAll();
+        document.getElementById('inpRunnerName').value = '';
+        document.getElementById('inpActivityDistance').value = '';
+        document.getElementById('inpActivityDuration').value = '';
+        showToast(`Aktivitas ${name} (${formatIdNumber(distance, 2)} km) ditambahkan!`, 'success');
+      });
+
+      // Bulk paste import
+      document.getElementById('btnImportBulk').addEventListener('click', () => {
+        const rawText = document.getElementById('bulkPasteTextarea').value;
+        const imported = parseCsvText(rawText);
+        if (!imported.length) {
+          showToast('Tidak ada baris data valid yang dapat diimpor.', 'error');
+          return;
+        }
+        imported.forEach(item => {
+          if (!state.genders[item.name]) {
+            state.genders[item.name] = 'Laki-laki';
+          }
+          state.activities.push(item);
+        });
+        saveToStorage();
+        refreshAll();
+        document.getElementById('bulkPasteTextarea').value = '';
+        showToast(`${imported.length} baris aktivitas berhasil ditambahkan!`, 'success');
+      });
+
+      // Restore default 15 Strava activities
+      document.getElementById('btnRestoreDefaultData').addEventListener('click', () => {
+        state.activities = structuredClone(INITIAL_ACTIVITIES);
+        state.genders = { ...INITIAL_GENDERS };
+        saveToStorage();
+        refreshAll();
+        showToast('Data dikembalikan ke 15 aktivitas awal Strava.', 'info');
+      });
+
+      // Sync / CSV Modal controls
+      const syncModal = document.getElementById('syncModal');
+      const urlInput = document.getElementById('sheetCsvUrlInput');
+
+      async function syncFromSheetUrl(targetUrl, silent = false) {
+        if (!targetUrl) return false;
+        try {
+          if (!silent) showToast('Menyinkronkan data dari Google Spreadsheet...', 'info');
+          const cacheBuster = targetUrl.includes('?') ? `&_t=${Date.now()}` : `?_t=${Date.now()}`;
+          const res = await fetch(targetUrl + cacheBuster);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const text = await res.text();
+          const imported = parseCsvText(text);
+          if (!imported.length) {
+            if (!silent) showToast('CSV berhasil diunduh, tetapi format baris data tidak dikenali.', 'error');
+            return false;
+          }
+          imported.forEach(item => {
+            if (item.genderFromSheet) {
+              state.genders[item.name] = item.genderFromSheet;
+            } else if (!state.genders[item.name]) {
+              state.genders[item.name] = 'Laki-laki';
+            }
+          });
+          state.activities = imported;
+          state.sheetUrl = targetUrl;
+          saveToStorage();
+          refreshAll();
+          if (!silent) showToast(`Berhasil sinkronisasi ${imported.length} aktivitas dari Spreadsheet!`, 'success');
+          return true;
+        } catch (err) {
+          console.error('Fetch CSV error:', err);
+          if (!silent) {
+            showToast('Gagal mengambil URL. Pastikan Google Sheet dipublikasikan ke Web sebagai CSV.', 'error');
+          }
+          return false;
+        }
+      }
+
+      const btnRefreshLive = document.getElementById('btnRefreshLiveSheet');
+      if (btnRefreshLive) {
+        btnRefreshLive.addEventListener('click', () => {
+          const activeUrl = state.sheetUrl || DEFAULT_SHEET_CSV_URL;
+          if (!activeUrl) {
+            urlInput.value = '';
+            syncModal.classList.remove('hidden');
+            showToast('Tempelkan link CSV Google Sheet Anda terlebih dahulu.', 'info');
+            return;
+          }
+          syncFromSheetUrl(activeUrl, false);
+        });
+      }
+
+      document.getElementById('btnOpenSyncModal').addEventListener('click', () => {
+        urlInput.value = state.sheetUrl || DEFAULT_SHEET_CSV_URL || '';
+        syncModal.classList.remove('hidden');
+      });
+      document.getElementById('closeSyncModal').addEventListener('click', () => syncModal.classList.add('hidden'));
+
+      document.getElementById('btnFetchSheetUrl').addEventListener('click', async () => {
+        const targetUrl = urlInput.value.trim();
+        if (!targetUrl) {
+          showToast('Masukkan URL Google Sheet / CSV terlebih dahulu.', 'error');
+          return;
+        }
+        const ok = await syncFromSheetUrl(targetUrl, false);
+        if (ok) syncModal.classList.add('hidden');
+      });
+
+      document.getElementById('csvFileInput').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = evt => {
+          const text = String(evt.target?.result || '');
+          const imported = parseCsvText(text);
+          if (!imported.length) {
+            showToast('File CSV kosong atau format kolom tidak sesuai.', 'error');
+            return;
+          }
+          imported.forEach(item => {
+            if (!state.genders[item.name]) state.genders[item.name] = 'Laki-laki';
+          });
+          state.activities = imported;
+          saveToStorage();
+          refreshAll();
+          syncModal.classList.add('hidden');
+          showToast(`Berhasil memuat ${imported.length} aktivitas dari ${file.name}!`, 'success');
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnExportCsv').addEventListener('click', exportActivitiesToCsv);
+    }
+
+    // =========================================================================
+    // 8. SAFE INITIALIZATION
+    // =========================================================================
+    function initApp() {
+      try {
+        loadFromStorage();
+        bindEvents();
+        refreshAll();
+
+        // Auto-sync dari Google Spreadsheet jika URL CSV sudah disetel
+        const activeUrl = state.sheetUrl || DEFAULT_SHEET_CSV_URL;
+        if (activeUrl) {
+          const cacheBuster = activeUrl.includes('?') ? `&_t=${Date.now()}` : `?_t=${Date.now()}`;
+          fetch(activeUrl + cacheBuster)
+            .then(res => (res.ok ? res.text() : Promise.reject(new Error(`HTTP ${res.status}`))))
+            .then(text => {
+              const imported = parseCsvText(text);
+              if (!imported.length) return;
+              imported.forEach(item => {
+                if (item.genderFromSheet) {
+                  state.genders[item.name] = item.genderFromSheet;
+                } else if (!state.genders[item.name]) {
+                  state.genders[item.name] = 'Laki-laki';
+                }
+              });
+              state.activities = imported;
+              saveToStorage();
+              refreshAll();
+            })
+            .catch(err => console.warn('Auto-sync dilewati (menggunakan data lokal):', err));
+        }
+      } catch (err) {
+        console.error('Gagal menginisialisasi aplikasi:', err);
+        showToast('Gagal memuat dashboard, memuat data bawaan...', 'error');
+        state.activities = structuredClone(INITIAL_ACTIVITIES);
+        state.genders = { ...INITIAL_GENDERS };
+        bindEvents();
+        refreshAll();
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
