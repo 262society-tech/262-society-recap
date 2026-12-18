@@ -1261,20 +1261,27 @@
       let colMap = null;
       for (let i = 0; i < Math.min(5, lines.length); i++) {
         const cols = splitCsvLine(lines[i], delimiter).map(c => c.toLowerCase().replace(/^"|"$/g, '').trim());
-        const nameIdx = cols.findIndex(c => c.includes('nama') || c.includes('name') || c.includes('pelari') || c.includes('runner'));
-        const distIdx = cols.findIndex(c => c.includes('distance') || c.includes('jarak') || c === 'km');
+        const nameIdx = cols.findIndex(c => c.includes('nama') || c === 'name' || c.includes('pelari') || c.includes('runner'));
+        const distCandidates = cols
+          .map((c, idx) => ({ c, idx }))
+          .filter(x => x.c.includes('distance') || x.c.includes('jarak') || x.c === 'km');
+        const distIdx = distCandidates.length ? distCandidates[0].idx : -1;
         if (nameIdx >= 0 && distIdx >= 0) {
           headerIdx = i;
+          const unitIdx = cols.findIndex(c => c === 'unit' || c === 'satuan');
+          const paceIdx = distCandidates.length > 1
+            ? distCandidates[1].idx
+            : cols.findIndex(c => c.includes('pace') || c.includes('estpace'));
           colMap = {
             athlete: cols.findIndex(c => c === 'athlete'),
             activity: cols.findIndex(c => c === 'activity'),
-            type: cols.findIndex(c => c === 'type'),
+            type: cols.findIndex(c => c.includes('type')),
             location: cols.findIndex(c => c.includes('location') || c.includes('lokasi') || c.includes('judul') || c.includes('title')),
             name: nameIdx,
             date: cols.findIndex(c => c.includes('date') || c.includes('tanggal') || c.includes('waktu')),
             distance: distIdx,
-            pace: cols.findIndex(c => c.includes('pace')),
-            unit: cols.findIndex(c => c === 'unit' || c === 'satuan'),
+            pace: paceIdx,
+            unit: unitIdx,
             duration: cols.findIndex(c => c.includes('duration') || c.includes('durasi') || c.includes('time') || c.includes('elapsed')),
             gender: cols.findIndex(c => c.includes('gender') || c.includes('kelamin'))
           };
@@ -1299,7 +1306,8 @@
           const parsedMins = parseDurationToMinutes(durationRaw);
           const durationStr = durationRaw.includes(':') ? durationRaw : formatMinutesToDuration(parsedMins);
           const location = (colMap.location >= 0 ? cols[colMap.location] : '') || 'Run';
-          const paceStr = (colMap.pace >= 0 ? cols[colMap.pace] : '') || '';
+          const paceRaw = colMap.pace >= 0 ? (cols[colMap.pace] || '') : '';
+          const paceStr = String(paceRaw).includes(':') ? String(paceRaw).replace(':', '.') : String(paceRaw);
           const sheetGender = (colMap.gender >= 0 ? cols[colMap.gender] : '').trim();
 
           if (name && distance > 0) {
@@ -1326,7 +1334,7 @@
           const name = (cols[4] || 'Pelari').trim();
           const date = (cols[5] || '2026-12-10T06:00:00.000+07:00').trim();
           const distance = parseFloat(String(cols[6] || '0').replace(',', '.')) || 0;
-          const paceStr = (cols[7] || '').trim();
+          const paceStr = String(cols[7] || '').replace(':', '.').trim();
           const unit = (cols[8] || 'km').trim();
           const durationStr = (cols[9] || '0:30:00').trim();
           const location = (cols[3] || 'Run').trim();
