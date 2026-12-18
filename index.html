@@ -76,7 +76,7 @@
         <div class="flex items-start sm:items-center gap-3.5">
           <!-- Logo 1: 26.2 SOCIETY (Background hitam dihapus otomatis via mix-blend-screen) -->
           <div class="h-12 sm:h-14 flex items-center shrink-0">
-            <img src="1.jpg" alt="26.2 SOCIETY" class="h-full w-auto object-contain mix-blend-screen select-none" />
+            <img src="1.jpg" alt="26.2 SOCIETY" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='1.png';}else if(this.dataset.t==1){this.dataset.t=2;this.src='1.jpeg';}else if(this.dataset.t==2){this.dataset.t=3;this.src='1.JPG';}" class="h-full w-auto object-contain mix-blend-screen select-none" />
           </div>
           <div class="h-9 w-px bg-slate-700/80 hidden sm:block"></div>
           <!-- Logo 2: Miles Connect Us -->
@@ -1242,16 +1242,16 @@
       container.querySelectorAll('.runner-gender-select').forEach(sel => {
         sel.addEventListener('change', e => {
           const runnerName = e.target.getAttribute('data-runner-gender');
-          if (!runnerName) return;
-          state.genders[runnerName] = e.target.value;
-          saveToStorage();
-          refreshAll();
-          showToast(`Gender ${runnerName} diubah menjadi ${e.target.value}.`, 'success');
+          if (runnerName) {
+            state.genders[runnerName] = e.target.value;
+            saveToStorage();
+            refreshAll();
+          }
         });
       });
     }
 
-    function splitCsvLine(line) {
+    function splitCsvLine(line, delimiter = ',') {
       const result = [];
       let current = '';
       let inQuotes = false;
@@ -1264,7 +1264,7 @@
           } else {
             inQuotes = !inQuotes;
           }
-        } else if (ch === ',' && !inQuotes) {
+        } else if (ch === delimiter && !inQuotes) {
           result.push(current.trim());
           current = '';
         } else {
@@ -1277,23 +1277,87 @@
 
     function parseCsvText(rawText) {
       const lines = String(rawText || '')
+        .replace(/^\uFEFF/, '')
         .split(/\r?\n/)
         .map(l => l.trim())
         .filter(Boolean);
 
-      const imported = [];
-      lines.forEach((line, idx) => {
-        const cols = splitCsvLine(line);
-        if (!cols.length) return;
+      if (!lines.length) return [];
 
-        // Skip header row if detected
-        const firstLower = cols[0].toLowerCase();
-        if (idx === 0 && (firstLower === 'athlete' || firstLower === 'nama' || firstLower === 'name' || firstLower === 'tanggal')) {
-          return;
+      // Deteksi otomatis delimiter (koma, titik koma, atau tab)
+      const sampleLine = lines[0];
+      let delimiter = ',';
+      const semiCount = (sampleLine.match(/;/g) || []).length;
+      const commaCount = (sampleLine.match(/,/g) || []).length;
+      const tabCount = (sampleLine.match(/\t/g) || []).length;
+      if (tabCount > commaCount && tabCount > semiCount) delimiter = '\t';
+      else if (semiCount > commaCount) delimiter = ';';
+
+      const firstCols = splitCsvLine(lines[0], delimiter).map(c => c.toLowerCase().replace(/^"|"$/g, '').trim());
+      const hasHeader = firstCols.some(c =>
+        c === 'athlete' || c === 'nama' || c === 'name' || c === 'nama pelari' ||
+        c === 'distance' || c === 'jarak' || c === 'jarak (km)' || c === 'tanggal' || c === 'date'
+      );
+
+      // Deteksi indeks kolom berdasarkan header jika ada
+      let colMap = null;
+      if (hasHeader) {
+        colMap = {
+          athlete: firstCols.findIndex(c => c === 'athlete'),
+          activity: firstCols.findIndex(c => c === 'activity'),
+          type: firstCols.findIndex(c => c === 'type'),
+          location: firstCols.findIndex(c => c === 'location' || c === 'lokasi' || c === 'judul'),
+          name: firstCols.findIndex(c => c === 'nama pelari' || c === 'name' || c === 'nama'),
+          date: firstCols.findIndex(c => c === 'date' || c === 'tanggal'),
+          distance: firstCols.findIndex(c => c.startsWith('distance') || c.startsWith('jarak')),
+          pace: firstCols.findIndex(c => c.startsWith('pace')),
+          unit: firstCols.findIndex(c => c === 'unit'),
+          duration: firstCols.findIndex(c => c.startsWith('duration') || c.startsWith('durasi')),
+          gender: firstCols.findIndex(c => c === 'gender' || c === 'jenis kelamin')
+        };
+      }
+
+      const imported = [];
+      const startIdx = hasHeader ? 1 : 0;
+
+      for (let idx = startIdx; idx < lines.length; idx++) {
+        const cols = splitCsvLine(lines[idx], delimiter);
+        if (!cols.length) continue;
+
+        // Case 1: Gunakan pemetaan header jika terdeteksi
+        if (colMap && colMap.name >= 0 && colMap.distance >= 0) {
+          const name = (cols[colMap.name] || '').trim();
+          const distRaw = String(cols[colMap.distance] || '0').replace(/[^\d.,-]/g, '').replace(',', '.');
+          const distance = parseFloat(distRaw) || 0;
+          const date = (colMap.date >= 0 ? cols[colMap.date] : '') || '2026-12-10T06:00:00.000+07:00';
+          const durationRaw = (colMap.duration >= 0 ? cols[colMap.duration] : '') || '0:30:00';
+          const parsedMins = parseDurationToMinutes(durationRaw);
+          const durationStr = durationRaw.includes(':') ? durationRaw : formatMinutesToDuration(parsedMins);
+          const location = (colMap.location >= 0 ? cols[colMap.location] : '') || 'Run';
+          const paceStr = (colMap.pace >= 0 ? cols[colMap.pace] : '') || '';
+          const sheetGender = (colMap.gender >= 0 ? cols[colMap.gender] : '').trim();
+
+          if (name && distance > 0) {
+            imported.push({
+              id: `csv-${Date.now()}-${idx}`,
+              athlete: colMap.athlete >= 0 ? (cols[colMap.athlete] || '') : '',
+              activity: colMap.activity >= 0 ? (cols[colMap.activity] || '') : '',
+              type: colMap.type >= 0 ? (cols[colMap.type] || 'Run') : 'Run',
+              location,
+              name,
+              date,
+              distance,
+              paceStr,
+              unit: colMap.unit >= 0 ? (cols[colMap.unit] || 'km') : 'km',
+              durationStr,
+              genderFromSheet: (sheetGender === 'Laki-laki' || sheetGender === 'Perempuan') ? sheetGender : ''
+            });
+          }
+          continue;
         }
 
-        // Case A: Full Strava export format (10-16 columns: Athlete, Activity, Type, Location, Name, Date, Distance, Pace, Unit, Duration, ..., Gender di kolom P / indeks 15)
-        if (cols.length >= 10 && cols[0].startsWith('/athletes/')) {
+        // Case 2: Format Strava export tanpa header (10-16 kolom)
+        if (cols.length >= 10 && (cols[0].includes('/athletes/') || cols[1].includes('/activities/'))) {
           const name = (cols[4] || 'Pelari').trim();
           const date = (cols[5] || '2026-12-10T06:00:00.000+07:00').trim();
           const distance = parseFloat(String(cols[6] || '0').replace(',', '.')) || 0;
@@ -1319,10 +1383,10 @@
               genderFromSheet: (sheetGender === 'Laki-laki' || sheetGender === 'Perempuan') ? sheetGender : ''
             });
           }
-          return;
+          continue;
         }
 
-        // Case B: Simple format: Nama, Tanggal, Jarak (km), Durasi, Judul/Lokasi
+        // Case 3: Format sederhana: Nama, Tanggal, Jarak (km), Durasi, Judul/Lokasi
         if (cols.length >= 3) {
           const name = cols[0];
           const date = cols[1] || '2026-12-15T06:30:00.000+07:00';
@@ -1348,7 +1412,7 @@
             });
           }
         }
-      });
+      }
 
       return imported;
     }
