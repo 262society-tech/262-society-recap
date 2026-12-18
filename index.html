@@ -1024,6 +1024,22 @@
 
       // Fallback default jika header tidak ditemukan persis: kolom B (1) & C (2) mulai baris ke-4
       if (headerRowIdx === -1) {
+        // Deteksi otomatis dari baris yang berisi "Laki-laki" atau "Perempuan"
+        for (let i = 0; i < Math.min(rows.length, 15); i++) {
+          const gIdx = rows[i].findIndex(cell => {
+            const v = String(cell || "").trim().toLowerCase();
+            return v === "laki-laki" || v === "perempuan";
+          });
+          if (gIdx > 0) {
+            headerRowIdx = i - 1;
+            genderIdx = gIdx;
+            nameIdx = gIdx - 1;
+            break;
+          }
+        }
+      }
+
+      if (headerRowIdx === -1) {
         headerRowIdx = 0;
         nameIdx = rows[0].length > 2 ? 1 : 0;
         genderIdx = rows[0].length > 2 ? 2 : 1;
@@ -1096,7 +1112,7 @@
       if (adminBtn) adminBtn.disabled = true;
 
       try {
-        const membersUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=Data%20Anggota`;
+        const membersUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=Data%20Anggota&range=B4:C500`;
         const runsUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=Data%20Lari`;
 
         const [membersRes, runsRes] = await Promise.all([
