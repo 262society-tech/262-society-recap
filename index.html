@@ -1114,15 +1114,23 @@
       try {
         const fetchSheetCsv = async (sheetNames, range = "") => {
           const rangeParam = range ? `&range=${encodeURIComponent(range)}` : "";
+          const cacheBust = `&_=${Date.now()}`;
           for (const name of sheetNames) {
-            const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(name)}${rangeParam}`;
-            const res = await fetch(url);
-            if (res.ok) return await res.text();
+            const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(name)}${rangeParam}${cacheBust}`;
+            try {
+              const res = await fetch(url);
+              if (res.ok) {
+                const text = await res.text();
+                if (text && !text.trim().startsWith("<!DOCTYPE")) return text;
+              }
+            } catch (e) {
+              // Lanjut coba nama sheet berikutnya
+            }
           }
           return null;
         };
 
-        const [membersCsv, runsCsv] = await Promise.all([
+        const [membersCsvRange, runsCsv] = await Promise.all([
           fetchSheetCsv(["Data_Anggota", "Data Anggota"], "B4:C500"),
           fetchSheetCsv(["Data_Lari", "Data Lari"])
         ]);
@@ -1132,8 +1140,15 @@
         const runsRows = parseCSV(runsCsv);
 
         let membersMap = {};
-        if (membersCsv) {
-          membersMap = parseMembersRows(parseCSV(membersCsv));
+        if (membersCsvRange) {
+          membersMap = parseMembersRows(parseCSV(membersCsvRange));
+        }
+        // Fallback: jika pakai range B4:C500 kosong, coba ambil seluruh sheet Data_Anggota
+        if (Object.keys(membersMap).length === 0) {
+          const membersCsvFull = await fetchSheetCsv(["Data_Anggota", "Data Anggota"], "");
+          if (membersCsvFull) {
+            membersMap = parseMembersRows(parseCSV(membersCsvFull));
+          }
         }
 
         state.membersMap = membersMap;
@@ -1155,7 +1170,8 @@
         updateStatusBadge();
         updateAdminSyncInfo();
         renderAll();
-        showToast(`Sinkronisasi berhasil! ${parsedRuns.length} data lari dimuat.`, "success");
+        const genderCount = Object.keys(membersMap).length;
+        showToast(`Sync berhasil! ${parsedRuns.length} data lari & ${genderCount} data gender dimuat.`, genderCount > 0 ? "success" : "info");
       } catch (err) {
         showToast("Gagal terhubung ke Google Sheet. Pastikan akses disetel ke Publik (Viewer).", "error");
       } finally {
