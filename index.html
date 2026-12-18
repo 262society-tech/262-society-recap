@@ -6,6 +6,7 @@
   <title>Running Recap Dashboard — Komunitas Lari</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -509,8 +510,8 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
-            <span>Upload File .CSV</span>
-            <input id="csvFileInput" type="file" accept=".csv,text/csv" class="hidden" />
+            <span>Upload File .CSV / .XLSX</span>
+            <input id="csvFileInput" type="file" accept=".csv,.xlsx,.xls,text/csv" class="hidden" />
           </label>
 
           <button id="btnExportCsv" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surfaceAlt hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
@@ -1634,14 +1635,31 @@
       const syncModal = document.getElementById('syncModal');
       const urlInput = document.getElementById('sheetCsvUrlInput');
 
+      function normalizeGoogleSheetCsvUrl(rawUrl) {
+        const trimmed = String(rawUrl || '').trim();
+        if (!trimmed) return '';
+        const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+        if (!match) return trimmed;
+        const sheetId = match[1];
+        if (trimmed.includes('/pub') && trimmed.includes('output=csv')) return trimmed;
+        const gidMatch = trimmed.match(/[?&]gid=([0-9]+)/);
+        const gid = gidMatch ? gidMatch[1] : '0';
+        return `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&gid=${gid}`;
+      }
+
       async function syncFromSheetUrl(targetUrl, silent = false) {
-        if (!targetUrl) return false;
+        const resolvedUrl = normalizeGoogleSheetCsvUrl(targetUrl);
+        if (!resolvedUrl) return false;
         try {
           if (!silent) showToast('Menyinkronkan data dari Google Spreadsheet...', 'info');
-          const cacheBuster = targetUrl.includes('?') ? `&_t=${Date.now()}` : `?_t=${Date.now()}`;
-          const res = await fetch(targetUrl + cacheBuster);
+          const cacheBuster = resolvedUrl.includes('?') ? `&_t=${Date.now()}` : `?_t=${Date.now()}`;
+          const res = await fetch(resolvedUrl + cacheBuster);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const text = await res.text();
+          if (/^\s*<!doctype html|<html[\s>]/i.test(text)) {
+            if (!silent) showToast('Link Google Sheet masih privat/HTML. Aktifkan Share (Anyone with link) atau Publish to web CSV.', 'error');
+            return false;
+          }
           const imported = parseCsvText(text);
           if (!imported.length) {
             const firstLine = (text.split(/\r?\n/).find(l => l.trim()) || '').slice(0, 80);
@@ -1656,7 +1674,7 @@
             }
           });
           state.activities = imported;
-          state.sheetUrl = targetUrl;
+          state.sheetUrl = resolvedUrl;
           saveToStorage();
           refreshAll();
           if (!silent) showToast(`Berhasil sinkronisasi ${imported.length} aktivitas dari Spreadsheet!`, 'success');
@@ -1664,7 +1682,7 @@
         } catch (err) {
           console.error('Fetch CSV error:', err);
           if (!silent) {
-            showToast('Gagal mengambil URL. Pastikan Google Sheet dipublikasikan ke Web sebagai CSV.', 'error');
+            showToast('Gagal mengambil URL. Pastikan Google Sheet dipublikasikan ke Web sebagai CSV atau akses publik aktif.', 'error');
           }
           return false;
         }
@@ -1703,17 +1721,18 @@
       document.getElementById('csvFileInput').addEventListener('change', e => {
         const file = e.target.files?.[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = evt => {
-          const text = String(evt.target?.result || '');
-          const imported = parseCsvText(text);
+
+        const applyImportedRows = imported => {
           if (!imported.length) {
-            const firstLine = (text.split(/\r?\n/).find(l => l.trim()) || '').slice(0, 80);
-            showToast(`File CSV tidak dikenali. Baris awal: "${firstLine}"`, 'error');
+            showToast('Data spreadsheet kosong atau format kolom tidak sesuai.', 'error');
             return;
           }
           imported.forEach(item => {
-            if (!state.genders[item.name]) state.genders[item.name] = 'Laki-laki';
+            if (item.genderFromSheet) {
+              state.genders[item.name] = item.genderFromSheet;
+            } else if (!state.genders[item.name]) {
+              state.genders[item.name] = 'Laki-laki';
+            }
           });
           state.activities = imported;
           saveToStorage();
@@ -1721,7 +1740,48 @@
           syncModal.classList.add('hidden');
           showToast(`Berhasil memuat ${imported.length} aktivitas dari ${file.name}!`, 'success');
         };
-        reader.readAsText(file);
+
+        const lowerName = file.name.toLowerCase();
+        const isExcel = lowerName.endsWith('.xlsx') || lowerName.endsWith('.xls');
+
+        const reader = new FileReader();
+        reader.onload = evt => {
+          try {
+            if (isExcel && window.XLSX) {
+              const workbook = window.XLSX.read(evt.target?.result, { type: 'array' });
+              const firstSheetName = workbook.SheetNames[0];
+              const sheet = workbook.Sheets[firstSheetName];
+              const csvText = window.XLSX.utils.sheet_to_csv(sheet, { FS: ',' });
+              applyImportedRows(parseCsvText(csvText));
+              return;
+            }
+
+            const buffer = evt.target?.result;
+            const bytes = new Uint8Array(buffer || []);
+            const looksLikeZipOrXlsx = bytes.length >= 2 && bytes[0] === 0x50 && bytes[1] === 0x4b;
+            if (looksLikeZipOrXlsx && window.XLSX) {
+              const workbook = window.XLSX.read(buffer, { type: 'array' });
+              const firstSheetName = workbook.SheetNames[0];
+              const sheet = workbook.Sheets[firstSheetName];
+              const csvText = window.XLSX.utils.sheet_to_csv(sheet, { FS: ',' });
+              applyImportedRows(parseCsvText(csvText));
+              return;
+            }
+
+            const text = new TextDecoder('utf-8').decode(buffer);
+            const imported = parseCsvText(text);
+            if (!imported.length) {
+              const firstLine = (text.split(/\r?\n/).find(l => l.trim()) || '').slice(0, 80);
+              showToast(`File CSV tidak dikenali. Baris awal: "${firstLine}"`, 'error');
+              return;
+            }
+            applyImportedRows(imported);
+          } catch (err) {
+            console.error('Gagal membaca file:', err);
+            showToast('Gagal membaca file. Pastikan file CSV atau Excel (.xlsx) valid.', 'error');
+          }
+        };
+        reader.readAsArrayBuffer(file);
         e.target.value = '';
       });
 
