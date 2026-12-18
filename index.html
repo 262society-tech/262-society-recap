@@ -279,6 +279,7 @@
               <button data-gender="ALL" class="gender-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold bg-strava text-white transition">Semua</button>
               <button data-gender="Laki-laki" class="gender-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Laki-laki</button>
               <button data-gender="Perempuan" class="gender-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Perempuan</button>
+              <button data-gender="Belum Terdata" class="gender-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Belum Terdata</button>
             </div>
           </div>
         </div>
@@ -552,8 +553,8 @@
 
       filteredRuns.forEach(r => {
         const name = r.name || "Tanpa Nama";
-        const key = name.toLowerCase();
-        const gender = state.membersMap[key] || r.gender || "Laki-laki";
+        const key = normalizeRunnerKey(name);
+        const gender = state.membersMap[key] || r.gender || "Belum Terdata";
 
         if (!byRunner[key]) {
           byRunner[key] = {
@@ -1002,17 +1003,45 @@
     // =========================================================================
     function parseMembersRows(rows) {
       const map = {};
-      if (rows.length < 2) return map;
-      const headers = rows[0].map(h => h.toLowerCase());
-      const nameIdx = headers.findIndex(h => h.includes("nama") || h.includes("name"));
-      const genderIdx = headers.findIndex(h => h.includes("gender") || h.includes("kelamin") || h.includes("jk"));
+      if (!rows || rows.length === 0) return map;
 
-      for (let i = 1; i < rows.length; i++) {
-        const name = (rows[i][nameIdx >= 0 ? nameIdx : 0] || "").trim();
-        const gender = normalizeGender(rows[i][genderIdx >= 0 ? genderIdx : 1]);
-        if (name) map[name.toLowerCase()] = gender;
+      // Cari baris header secara dinamis (di sheet Data Anggota, header ada di baris ke-4 kolom B & C)
+      let headerRowIdx = -1;
+      let nameIdx = -1;
+      let genderIdx = -1;
+
+      for (let i = 0; i < Math.min(rows.length, 10); i++) {
+        const lowerRow = rows[i].map(cell => String(cell || "").trim().toLowerCase());
+        const nIdx = lowerRow.findIndex(h => h.includes("nama pelari") || h === "nama" || h === "name");
+        const gIdx = lowerRow.findIndex(h => h.includes("gender") || h.includes("kelamin") || h === "jk");
+        if (nIdx >= 0 && gIdx >= 0) {
+          headerRowIdx = i;
+          nameIdx = nIdx;
+          genderIdx = gIdx;
+          break;
+        }
+      }
+
+      // Fallback default jika header tidak ditemukan persis: kolom B (1) & C (2) mulai baris ke-4
+      if (headerRowIdx === -1) {
+        headerRowIdx = 0;
+        nameIdx = rows[0].length > 2 ? 1 : 0;
+        genderIdx = rows[0].length > 2 ? 2 : 1;
+      }
+
+      for (let i = headerRowIdx + 1; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row) continue;
+        const name = String(row[nameIdx] || "").trim();
+        if (!name || name.toLowerCase() === "nama pelari") continue;
+        const gender = normalizeGender(row[genderIdx]);
+        map[normalizeRunnerKey(name)] = gender;
       }
       return map;
+    }
+
+    function normalizeRunnerKey(name) {
+      return String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
     }
 
     function parseRunsRows(rows) {
@@ -1048,7 +1077,7 @@
           duration: (r[durI] || "-").trim(),
           pace,
           speed,
-          gender: state.membersMap[name.toLowerCase()] || "Belum Terdata"
+          gender: state.membersMap[normalizeRunnerKey(name)] || "Belum Terdata"
         });
       }
       return list;
