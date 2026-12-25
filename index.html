@@ -393,6 +393,14 @@
       });
     }
 
+    function formatPaceMinSec(decimalPace) {
+      if (!decimalPace || isNaN(decimalPace) || decimalPace <= 0) return '-';
+      const totalSeconds = Math.round(Number(decimalPace) * 60);
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      return `${mins}:${String(secs).padStart(2, '0')} /km`;
+    }
+
     function parseNumberID(val) {
       if (typeof val === 'number') return val;
       if (!val) return 0;
@@ -653,7 +661,7 @@
       document.getElementById('kpi-distance').textContent = formatIDNumber(totalDist);
       document.getElementById('kpi-sessions').textContent = totalSess.toLocaleString('id-ID');
       document.getElementById('kpi-runners').textContent = activeCount.toLocaleString('id-ID');
-      document.getElementById('kpi-pace').textContent = formatIDNumber(avgPace);
+      document.getElementById('kpi-pace').textContent = avgPace ? formatPaceMinSec(avgPace).replace(' /km', '') : '0:00';
 
       // Chart subtitle & badge
       const sortLabels = {
@@ -721,8 +729,8 @@
           </td>
           <td class="py-3 px-4 text-right font-bold text-emerald-300">${formatIDNumber(r.distance)} km</td>
           <td class="py-3 px-4 text-center text-slate-200">${r.sessions}x</td>
-          <td class="py-3 px-4 text-right text-slate-200">${r.fastestPace ? formatIDNumber(r.fastestPace) : '-'}</td>
-          <td class="py-3 px-4 text-right text-slate-300">${r.avgPace ? formatIDNumber(r.avgPace) : '-'}</td>
+          <td class="py-3 px-4 text-right text-slate-200">${formatPaceMinSec(r.fastestPace)}</td>
+          <td class="py-3 px-4 text-right text-slate-300">${formatPaceMinSec(r.avgPace)}</td>
         </tr>
       `).join('');
 
@@ -735,8 +743,8 @@
               <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-300 mt-0.5">
                 <span class="font-semibold ${r.gender === 'Perempuan' ? 'text-pink-300' : (r.gender === 'Belum Terdata' ? 'text-slate-400' : 'text-sky-300')}">${r.gender === 'Perempuan' ? 'P' : (r.gender === 'Belum Terdata' ? '?' : 'L')}</span>
                 <span>• Sesi ${r.sessions}x</span>
-                <span>• Fastest ${r.fastestPace ? formatIDNumber(r.fastestPace) : '-'}</span>
-                <span>• Avg ${r.avgPace ? formatIDNumber(r.avgPace) : '-'}</span>
+                <span>• Fastest ${formatPaceMinSec(r.fastestPace)}</span>
+                <span>• Avg ${formatPaceMinSec(r.avgPace)}</span>
               </div>
             </div>
           </div>
@@ -824,15 +832,21 @@
       let paceI = header.findIndex(h => h === 'pace' || (h.includes('pace') && !h.includes('est')));
       if (paceI === -1) paceI = 7; // Kolom H: pace
 
+      let statusI = header.findIndex(h => h.includes('status'));
+
       const parsed = [];
       rows.forEach(row => {
         const c = row.c || [];
-        let name = c[nameI]?.v != null ? String(c[nameI].v).trim() : '';
+        if (statusI !== -1) {
+          const st = c[statusI]?.v != null ? String(c[statusI].v).trim().toUpperCase() : '';
+          if (st && st !== 'OK') return;
+        }
+        let name = c[nameI]?.v != null ? String(c[nameI].v).replace(/\s+/g, ' ').trim() : '';
         // Abaikan jika masih berupa URL /athletes/... atau header
         if (!name || name.startsWith('/athletes/') || name.startsWith('http') || name.toLowerCase() === 'name') {
           const fallbackCell = c[4];
           if (fallbackCell?.v && !String(fallbackCell.v).startsWith('/athletes/') && String(fallbackCell.v).toLowerCase() !== 'name') {
-            name = String(fallbackCell.v).trim();
+            name = String(fallbackCell.v).replace(/\s+/g, ' ').trim();
           } else {
             return;
           }
