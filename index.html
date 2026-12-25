@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,25 +7,25 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Font Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
-            strava: '#10b981', // Emerald utama senada dengan nuansa foto komunitas
+            strava: '#10b981',
+            stravaDark: '#059669'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif']
           }
         }
       }
-    };
+    }
   </script>
   <style>
     body {
@@ -35,38 +35,53 @@
         url('background.png');
       background-size: cover;
       background-position: center 25%;
-      background-attachment: fixed;
+      background-attachment: scroll;
       background-repeat: no-repeat;
       color: #f8fafc;
       font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    @media (min-width: 768px) {
+      body {
+        background-attachment: fixed;
+      }
     }
     .glass-card {
-      background: rgba(10, 26, 28, 0.62);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(52, 211, 153, 0.24);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.26);
+      background: rgba(11, 27, 30, 0.62);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(52, 211, 153, 0.20);
     }
-    header.glass-card {
-      background: rgba(8, 20, 22, 0.72);
-      border-bottom: 1px solid rgba(52, 211, 153, 0.28);
+    .glass-input {
+      background: rgba(7, 19, 22, 0.78);
+      border: 1px solid rgba(52, 211, 153, 0.25);
     }
+    .glass-input:focus {
+      outline: none;
+      border-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(6, 18, 20, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.4); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, 0.7); }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-strava/30 selection:text-white">
+<body class="min-h-screen antialiased selection:bg-strava/30 selection:text-white overflow-x-hidden">
 
   <!-- Top Header -->
   <header class="sticky top-0 z-40 glass-card border-b border-emerald-500/25">
-    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-3 sm:py-4 relative flex items-center justify-between gap-2 sm:gap-4">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 sm:py-4 relative flex flex-wrap md:flex-nowrap items-center justify-between gap-2 sm:gap-4">
       <!-- Logo Kiri: 1.png (Transparan tanpa kotak) -->
-      <div class="w-16 h-16 sm:w-24 sm:h-24 flex items-center justify-center shrink-0">
+      <div class="order-1 w-12 h-12 sm:w-20 sm:h-20 md:w-24 md:h-24 flex items-center justify-center shrink-0">
         <img src="1.png" alt="Logo Kiri" class="w-full h-full object-contain mix-blend-screen drop-shadow-[0_0_14px_rgba(16,185,129,0.4)]" onerror="this.onerror=null;this.parentElement.innerHTML='<i class=\'fa-solid fa-person-running text-strava text-2xl sm:text-3xl\'></i>';" />
       </div>
 
       <!-- Judul & Status Terpusat di Tengah -->
-      <div class="min-w-0 flex-1 text-center px-1 sm:px-3">
-        <h1 class="text-base sm:text-2xl font-extrabold tracking-tight text-white leading-tight drop-shadow-sm">Recap Lari Komunitas</h1>
-        <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 mt-1.5">
+      <div class="order-3 md:order-2 w-full md:w-auto min-w-0 md:flex-1 text-center px-1 sm:px-3 pt-1 md:pt-0 border-t border-emerald-500/15 md:border-t-0">
+        <h1 class="text-base sm:text-xl md:text-2xl font-extrabold tracking-tight text-white leading-tight drop-shadow-sm">Recap Lari Komunitas</h1>
+        <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 mt-1">
           <span id="db-status-badge" class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25 shrink-0">
             <span id="db-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
             <span id="db-status-text">Data Demo</span>
@@ -76,499 +91,421 @@
       </div>
 
       <!-- Logo Kanan: 2.png (Transparan tanpa kotak) & Tombol Admin Kecil -->
-      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-        <div class="w-16 h-16 sm:w-24 sm:h-24 flex items-center justify-center shrink-0">
+      <div class="order-2 md:order-3 flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <div class="w-12 h-12 sm:w-20 sm:h-20 md:w-24 md:h-24 flex items-center justify-center shrink-0">
           <img src="2.png" alt="Logo Kanan" class="w-full h-full object-contain mix-blend-screen drop-shadow-[0_0_14px_rgba(16,185,129,0.4)]" onerror="this.onerror=null;this.style.display='none';" />
         </div>
 
         <!-- Tombol Panel Admin (Kecil, Ikon Saja) -->
-        <button onclick="openAdminModal()" id="header-admin-btn" title="Admin Database" aria-label="Admin Database" class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 inline-flex items-center justify-center rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-95 text-strava border border-emerald-500/30 transition shadow-md">
-          <i class="fa-solid fa-shield-halved text-xs sm:text-sm"></i>
+        <button onclick="openAdminModal()" id="header-admin-btn" title="Admin Database" aria-label="Admin Database" class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-95 text-strava border border-emerald-500/30 transition shadow-md">
+          <i class="fa-solid fa-shield-halved text-sm"></i>
         </button>
       </div>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="max-w-6xl mx-auto px-4 py-5 sm:py-6 space-y-5 sm:space-y-6 pb-16">
-    <section id="dashboard-view" class="space-y-5 sm:space-y-6">
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 md:px-5 py-4 sm:py-6 space-y-4 sm:space-y-6 pb-16">
 
-      <!-- Filter Periode (Mingguan / Bulanan / Tahunan) & Urutkan -->
-      <div class="glass-card rounded-2xl p-4 space-y-3.5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <span class="text-xs sm:text-[11px] font-semibold uppercase tracking-wider text-slate-300 sm:text-slate-400">
-            <i class="fa-regular fa-calendar-days mr-1.5 text-strava"></i> Mode Periode
-          </span>
-          <div id="period-mode-pills" class="grid grid-cols-3 sm:inline-flex bg-slate-900 p-1 rounded-xl border border-slate-700/80 gap-1 w-full sm:w-auto">
-            <button data-mode="weekly" class="period-mode-btn px-3 py-2 sm:py-1 rounded-lg text-sm sm:text-xs font-semibold text-slate-400 hover:text-white transition">Mingguan</button>
-            <button data-mode="monthly" class="period-mode-btn px-3 py-2 sm:py-1 rounded-lg text-sm sm:text-xs font-semibold bg-strava text-white transition">Bulanan</button>
-            <button data-mode="yearly" class="period-mode-btn px-3 py-2 sm:py-1 rounded-lg text-sm sm:text-xs font-semibold text-slate-400 hover:text-white transition">Tahunan</button>
-          </div>
+    <!-- Filter Periode & Sorting -->
+    <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-300">
+          <i class="fa-solid fa-calendar-days text-strava"></i>
+          <span>Mode Periode</span>
         </div>
+        <div class="grid grid-cols-3 sm:inline-flex gap-1.5 p-1 rounded-xl bg-slate-950/60 border border-emerald-500/20">
+          <button data-mode="weekly" class="period-mode-btn px-3 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">Mingguan</button>
+          <button data-mode="monthly" class="period-mode-btn px-3 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-strava text-slate-950 shadow">Bulanan</button>
+          <button data-mode="yearly" class="period-mode-btn px-3 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">Tahunan</button>
+        </div>
+      </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-3">
-          <div class="space-y-3 sm:space-y-2.5">
-            <!-- Pilihan Bulan khusus saat Mode Mingguan aktif -->
-            <div id="weekly-month-wrapper" class="hidden">
-              <label for="filter-weekly-month" class="block text-xs sm:text-[11px] font-semibold uppercase tracking-wider text-slate-300 sm:text-slate-400 mb-1.5">
-                <i class="fa-regular fa-calendar mr-1 text-strava"></i> Pilih Bulan (Mingguan)
-              </label>
-              <select id="filter-weekly-month" class="w-full bg-slate-900 border border-slate-700/80 text-white text-base sm:text-sm font-medium rounded-xl px-3.5 py-3 sm:py-2.5 focus:outline-none focus:ring-2 focus:ring-strava">
-              </select>
-            </div>
-            <div>
-              <label id="filter-period-label" for="filter-month" class="block text-xs sm:text-[11px] font-semibold uppercase tracking-wider text-slate-300 sm:text-slate-400 mb-1.5">
-                <i class="fa-regular fa-calendar mr-1 text-strava"></i> Filter Bulan
-              </label>
-              <select id="filter-month" class="w-full bg-slate-900 border border-slate-700/80 text-white text-base sm:text-sm font-medium rounded-xl px-3.5 py-3 sm:py-2.5 focus:outline-none focus:ring-2 focus:ring-strava">
-                <option value="ALL">Semua Bulan</option>
-              </select>
-            </div>
-          </div>
-          <div>
-            <label for="filter-sort" class="block text-xs sm:text-[11px] font-semibold uppercase tracking-wider text-slate-300 sm:text-slate-400 mb-1.5">
-              <i class="fa-solid fa-arrow-down-wide-short mr-1 text-emerald-400"></i> Urutkan Berdasarkan
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+        <!-- Wrapper Filter Periode Dinamis -->
+        <div class="space-y-3">
+          <!-- Dropdown Pilih Bulan (khusus Mingguan) -->
+          <div id="week-month-filter-wrap" class="hidden space-y-1.5">
+            <label for="week-month-filter" class="flex items-center gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-300">
+              <i class="fa-solid fa-calendar text-strava"></i>
+              <span>Pilih Bulan (Mingguan)</span>
             </label>
-            <select id="filter-sort" class="w-full bg-slate-900 border border-slate-700/80 text-white text-base sm:text-sm font-medium rounded-xl px-3.5 py-3 sm:py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="distance">Total Jarak (km)</option>
-              <option value="sessions">Jumlah Lari / Sesi</option>
-              <option value="fastestPace">Fastest Pace (tercepat)</option>
-              <option value="avgPace">Rata-rata Pace (tercepat)</option>
-            </select>
+            <select id="week-month-filter" class="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white cursor-pointer"></select>
+          </div>
+
+          <!-- Dropdown Filter Periode Utama (Minggu / Bulan / Tahun) -->
+          <div class="space-y-1.5">
+            <label for="period-filter" id="period-filter-label" class="flex items-center gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-300">
+              <i class="fa-solid fa-filter text-strava"></i>
+              <span>Filter Bulan</span>
+            </label>
+            <select id="period-filter" class="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white cursor-pointer"></select>
+          </div>
+        </div>
+
+        <!-- Dropdown Sort -->
+        <div class="space-y-1.5">
+          <label for="sort-select" class="flex items-center gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-300">
+            <i class="fa-solid fa-arrow-down-wide-short text-strava"></i>
+            <span>Urutkan Berdasarkan</span>
+          </label>
+          <select id="sort-select" class="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white cursor-pointer">
+            <option value="distance">Total Jarak (km)</option>
+            <option value="sessions">Total Sesi Lari</option>
+            <option value="fastestPace">Pace Tercepat</option>
+            <option value="avgPace">Rata-rata Pace</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-medium text-slate-300">Total Jarak</span>
+          <span class="w-8 h-8 rounded-lg bg-emerald-500/15 text-strava flex items-center justify-center"><i class="fa-solid fa-route text-sm"></i></span>
+        </div>
+        <div>
+          <p id="kpi-distance" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">0,00</p>
+          <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">kilometer (km)</p>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-medium text-slate-300">Total Sesi Lari</span>
+          <span class="w-8 h-8 rounded-lg bg-teal-500/15 text-teal-400 flex items-center justify-center"><i class="fa-solid fa-fire text-sm"></i></span>
+        </div>
+        <div>
+          <p id="kpi-sessions" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">0</p>
+          <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">aktivitas tercatat</p>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-medium text-slate-300">Pelari Aktif</span>
+          <span class="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center"><i class="fa-solid fa-users text-sm"></i></span>
+        </div>
+        <div>
+          <p id="kpi-runners" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">0</p>
+          <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">anggota berpartisipasi</p>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-medium text-slate-300">Rata-rata Pace</span>
+          <span class="w-8 h-8 rounded-lg bg-violet-500/15 text-violet-400 flex items-center justify-center"><i class="fa-solid fa-gauge-high text-sm"></i></span>
+        </div>
+        <div>
+          <p id="kpi-pace" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">0,00</p>
+          <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">menit / km</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chart Top 5 Pelari -->
+    <section class="glass-card rounded-2xl p-4 sm:p-6">
+      <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-chart-simple text-strava"></i>
+            Top 5 Pelari
+          </h2>
+          <p id="chart-subtitle" class="text-xs sm:text-sm text-slate-300 mt-0.5">Berdasarkan Total Jarak (km)</p>
+        </div>
+        <span id="chart-badge" class="text-[11px] sm:text-xs font-semibold px-3 py-1 rounded-full bg-slate-900/75 text-emerald-300 border border-emerald-500/25">Semua</span>
+      </div>
+      <div class="relative w-full h-60 sm:h-72">
+        <canvas id="topChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Leaderboard -->
+    <section class="glass-card rounded-2xl overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-emerald-500/15 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-trophy text-amber-400"></i>
+            Leaderboard Pelari
+          </h2>
+          <p id="leaderboard-count" class="text-xs sm:text-sm text-slate-300 mt-0.5">Menampilkan 0 pelari</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <!-- Search -->
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input id="search-input" type="text" placeholder="Cari nama pelari..." class="w-full sm:w-52 glass-input rounded-xl pl-8 pr-3 py-2 text-sm text-white placeholder-slate-400" />
+          </div>
+
+          <!-- Gender Filter -->
+          <div class="grid grid-cols-2 sm:inline-flex gap-1 p-1 rounded-xl bg-slate-950/60 border border-emerald-500/20">
+            <button data-gender="all" class="gender-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-strava text-slate-950">Semua</button>
+            <button data-gender="Laki-laki" class="gender-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white">Laki-laki</button>
+            <button data-gender="Perempuan" class="gender-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white">Perempuan</button>
+            <button data-gender="Belum Terdata" class="gender-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white">Belum Terdata</button>
           </div>
         </div>
       </div>
 
-      <!-- 4 Kartu KPI -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="glass-card rounded-2xl p-4 relative overflow-hidden">
-          <div class="absolute -right-4 -top-4 w-16 h-16 bg-strava/10 rounded-full blur-xl"></div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold text-slate-300 sm:text-slate-400">Total Jarak</span>
-            <span class="w-8 h-8 rounded-xl bg-strava/15 text-strava flex items-center justify-center text-sm">
-              <i class="fa-solid fa-route"></i>
-            </span>
-          </div>
-          <div id="kpi-distance" class="text-2xl font-extrabold text-white tracking-tight">0,00</div>
-          <div class="text-xs sm:text-[11px] text-slate-400 mt-1 font-medium">kilometer (km)</div>
-        </div>
-
-        <div class="glass-card rounded-2xl p-4 relative overflow-hidden">
-          <div class="absolute -right-4 -top-4 w-16 h-16 bg-emerald-500/10 rounded-full blur-xl"></div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold text-slate-300 sm:text-slate-400">Total Sesi Lari</span>
-            <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-sm">
-              <i class="fa-solid fa-fire"></i>
-            </span>
-          </div>
-          <div id="kpi-sessions" class="text-2xl font-extrabold text-white tracking-tight">0</div>
-          <div class="text-xs sm:text-[11px] text-slate-400 mt-1 font-medium">aktivitas tercatat</div>
-        </div>
-
-        <div class="glass-card rounded-2xl p-4 relative overflow-hidden">
-          <div class="absolute -right-4 -top-4 w-16 h-16 bg-sky-500/10 rounded-full blur-xl"></div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold text-slate-300 sm:text-slate-400">Pelari Aktif</span>
-            <span class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center text-sm">
-              <i class="fa-solid fa-users"></i>
-            </span>
-          </div>
-          <div id="kpi-runners" class="text-2xl font-extrabold text-white tracking-tight">0</div>
-          <div class="text-xs sm:text-[11px] text-slate-400 mt-1 font-medium">anggota berpartisipasi</div>
-        </div>
-
-        <div class="glass-card rounded-2xl p-4 relative overflow-hidden">
-          <div class="absolute -right-4 -top-4 w-16 h-16 bg-purple-500/10 rounded-full blur-xl"></div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold text-slate-300 sm:text-slate-400">Rata-rata Pace</span>
-            <span class="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center text-sm">
-              <i class="fa-solid fa-gauge-high"></i>
-            </span>
-          </div>
-          <div id="kpi-pace" class="text-2xl font-extrabold text-white tracking-tight">0,00</div>
-          <div class="text-xs sm:text-[11px] text-slate-400 mt-1 font-medium">menit / km</div>
-        </div>
+      <!-- Tabel Desktop -->
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="text-[11px] uppercase tracking-wider text-slate-400 bg-slate-950/40 border-b border-emerald-500/15">
+              <th class="py-3 px-4 font-semibold">Rank</th>
+              <th class="py-3 px-4 font-semibold">Nama Pelari</th>
+              <th class="py-3 px-4 font-semibold">Gender</th>
+              <th class="py-3 px-4 font-semibold text-right">Total Jarak</th>
+              <th class="py-3 px-4 font-semibold text-center">Sesi</th>
+              <th class="py-3 px-4 font-semibold text-right">Fastest Pace</th>
+              <th class="py-3 px-4 font-semibold text-right">Avg Pace</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-tbody" class="divide-y divide-emerald-500/10 text-sm"></tbody>
+        </table>
       </div>
 
-      <!-- Chart Top 5 Pelari -->
-      <div class="glass-card rounded-2xl p-4 sm:p-5">
-        <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-chart-column text-strava"></i> Top 5 Pelari
-            </h2>
-            <p id="chart-subtitle" class="text-xs text-slate-400 mt-0.5">Berdasarkan Total Jarak (km)</p>
-          </div>
-          <span id="chart-period-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700/80">
-            Desember 2026
-          </span>
-        </div>
-        <div class="relative h-64 sm:h-72 w-full">
-          <canvas id="topChart"></canvas>
-        </div>
-      </div>
+      <!-- Kartu Mobile -->
+      <div id="leaderboard-mobile" class="md:hidden divide-y divide-emerald-500/10 p-2 space-y-2"></div>
 
-      <!-- Leaderboard -->
-      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-trophy text-amber-400"></i> Leaderboard Pelari
-            </h2>
-            <p id="leaderboard-subtitle" class="text-xs text-slate-400 mt-0.5">Menampilkan 0 pelari</p>
-          </div>
-
-          <div class="flex flex-col sm:flex-row gap-2.5 sm:gap-2 w-full lg:w-auto">
-            <div class="relative flex-1 sm:w-56">
-              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm sm:text-xs"></i>
-              <input id="search-runner" type="text" placeholder="Cari nama pelari..." class="w-full bg-slate-900 border border-slate-700/80 text-white text-base sm:text-sm rounded-xl pl-10 sm:pl-9 pr-3 py-2.5 sm:py-2 focus:outline-none focus:ring-2 focus:ring-strava" />
-            </div>
-            <div id="dashboard-gender-pills" class="grid grid-cols-2 sm:inline-flex bg-slate-900 p-1 rounded-xl border border-slate-700/80 shrink-0 gap-1 sm:gap-0.5">
-              <button data-gender="ALL" class="gender-btn px-3 py-2 sm:py-1.5 rounded-lg text-sm sm:text-xs font-semibold bg-strava text-white transition">Semua</button>
-              <button data-gender="Laki-laki" class="gender-btn px-3 py-2 sm:py-1.5 rounded-lg text-sm sm:text-xs font-semibold text-slate-400 hover:text-white transition">Laki-laki</button>
-              <button data-gender="Perempuan" class="gender-btn px-3 py-2 sm:py-1.5 rounded-lg text-sm sm:text-xs font-semibold text-slate-400 hover:text-white transition">Perempuan</button>
-              <button data-gender="Belum Terdata" class="gender-btn px-3 py-2 sm:py-1.5 rounded-lg text-sm sm:text-xs font-semibold text-slate-400 hover:text-white transition">Belum Terdata</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Mobile Card List -->
-        <div id="leaderboard-mobile" class="md:hidden space-y-3"></div>
-
-        <!-- Desktop Table -->
-        <div class="hidden md:block overflow-x-auto rounded-xl border border-slate-800/80">
-          <table class="w-full text-left text-sm">
-            <thead class="bg-slate-900/90 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
-              <tr>
-                <th class="py-3 px-4 w-20 text-center">Rank</th>
-                <th class="py-3 px-4">Nama Pelari</th>
-                <th class="py-3 px-4">Gender</th>
-                <th class="py-3 px-4 text-right">Total Jarak</th>
-                <th class="py-3 px-4 text-center">Sesi</th>
-                <th class="py-3 px-4 text-right">Fastest Pace</th>
-                <th class="py-3 px-4 text-right">Avg Pace</th>
-              </tr>
-            </thead>
-            <tbody id="leaderboard-desktop" class="divide-y divide-slate-800/60"></tbody>
-          </table>
-        </div>
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden py-12 px-4 text-center space-y-3">
+        <i class="fa-solid fa-person-running text-3xl text-slate-500"></i>
+        <p class="text-sm text-slate-300">Tidak ada data pelari yang sesuai dengan filter saat ini.</p>
+        <button onclick="resetGenderFilter()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-strava hover:bg-stravaDark text-slate-950 text-xs font-bold transition">
+          <i class="fa-solid fa-rotate-left"></i> Tampilkan Semua Gender
+        </button>
       </div>
     </section>
   </main>
 
   <!-- Modal Admin Database -->
-  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="glass-card rounded-2xl w-full max-w-lg p-5 sm:p-6 shadow-2xl border border-slate-700/80 space-y-4">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <span class="w-9 h-9 rounded-xl bg-strava/15 text-strava flex items-center justify-center">
-            <i class="fa-solid fa-database"></i>
-          </span>
+  <div id="admin-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-md rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5 border border-emerald-500/30">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-strava flex items-center justify-center">
+            <i class="fa-solid fa-database text-lg"></i>
+          </div>
           <div>
-            <h3 class="text-base font-bold text-white">Admin Database</h3>
+            <h3 class="text-base sm:text-lg font-bold text-white leading-tight">Admin Database</h3>
             <p class="text-xs text-slate-400">Sinkronisasi Google Sheets</p>
           </div>
         </div>
-        <button onclick="closeAdminModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+        <button onclick="closeAdminModal()" class="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <!-- Login Admin -->
-      <div id="admin-login-section" class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Password Admin</label>
-          <input id="admin-password" type="password" placeholder="Masukkan password..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-strava" />
-        </div>
-        <p id="admin-login-error" class="text-xs text-rose-400 hidden"></p>
-        <button onclick="loginAdmin()" class="w-full bg-strava hover:bg-orange-600 text-white font-semibold py-2.5 rounded-xl text-sm transition">
-          Masuk Panel Admin
-        </button>
-      </div>
-
-      <!-- Panel Admin -->
-      <div id="admin-panel-section" class="hidden space-y-3.5">
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Google Sheet ID</label>
-          <input id="sheet-id-input" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-strava" />
+      <div class="space-y-3">
+        <div class="space-y-1">
+          <label for="sheet-id-input" class="text-xs font-semibold text-slate-300">Google Sheet ID / URL Lengkap</label>
+          <input id="sheet-id-input" type="text" placeholder="Tempel URL Google Sheet atau ID..." class="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500" />
         </div>
         <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Tab Data Lari</label>
-            <input id="sheet-runs-tab" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-strava" />
+          <div class="space-y-1">
+            <label for="tab-runs-input" class="text-xs font-semibold text-slate-300">Tab Data Lari</label>
+            <input id="tab-runs-input" type="text" value="data_lari" class="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm text-white" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Tab Data Anggota</label>
-            <input id="sheet-members-tab" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-strava" />
+          <div class="space-y-1">
+            <label for="tab-members-input" class="text-xs font-semibold text-slate-300">Tab Data Anggota</label>
+            <input id="tab-members-input" type="text" value="data_pelari" class="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm text-white" />
           </div>
         </div>
-        <p id="admin-sync-msg" class="text-xs text-emerald-400 hidden"></p>
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button onclick="saveAndSync()" id="btn-sync-db" class="flex-1 bg-strava hover:bg-orange-600 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition">
-            <i class="fa-solid fa-rotate mr-1.5"></i> Simpan &amp; Sync DB
-          </button>
-          <button onclick="resetToDemo()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-2.5 px-4 rounded-xl text-sm transition">
-            Reset Demo
-          </button>
-        </div>
-        <button onclick="logoutAdmin()" class="w-full text-xs text-slate-400 hover:text-white pt-1">
-          Keluar Admin
+        <p id="admin-error-msg" class="hidden text-xs text-rose-400 font-medium"></p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+        <button id="save-sync-btn" onclick="saveAndSync()" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-strava hover:bg-stravaDark text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-500/20">
+          <i class="fa-solid fa-rotate"></i>
+          <span>Simpan & Sync DB</span>
         </button>
+        <button onclick="resetToDemo()" class="px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
+          Reset Demo
+        </button>
+      </div>
+      <div class="text-center">
+        <button onclick="logoutAdmin()" class="text-xs text-slate-400 hover:text-white transition">Tutup Panel</button>
       </div>
     </div>
   </div>
 
-  <!-- Application Script -->
   <script>
-    const STORAGE_KEY = 'recap_lari_komunitas_v2';
-    const ADMIN_PASS = 'Runners123';
-    const MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-    const MONTH_SHORT = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const MONTH_NAMES_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const MONTH_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+    const DEFAULT_SHEET_CONFIG = {
+      sheetId: '1mJ1dZi3prj0NIK_j1TN7_z2Caqy49wS0bukZokRbkig',
+      tabRuns: 'data_lari',
+      tabMembers: 'data_pelari'
+    };
 
     const DEMO_MEMBERS = {
-      'shanggabuana shamaradewa': 'Laki-laki',
-      'reza fauzan annas': 'Laki-laki',
-      'gilang ramadhan': 'Laki-laki',
-      'sinta rm': 'Perempuan',
-      'fajri zajuli': 'Laki-laki',
-      'juli ansori': 'Laki-laki',
-      'diki 90': 'Laki-laki',
-      'ahyani 10': 'Perempuan'
+      'Fajri Zajuli': 'Laki-laki',
+      'Sinta RM': 'Perempuan',
+      'Raka Pratama': 'Laki-laki',
+      'Dina Maharani': 'Perempuan',
+      'Budi Santoso': 'Laki-laki',
+      'Nadia Putri': 'Perempuan',
+      'Andi Wijaya': 'Laki-laki'
     };
 
     const DEMO_RUNS = [
-      { name: 'Shanggabuana Shamaradewa', date: '2026-12-14T06:30:00', distance: 12.5, pace: 5.8 },
-      { name: 'Shanggabuana Shamaradewa', date: '2026-12-10T06:15:00', distance: 10.2, pace: 5.9 },
-      { name: 'Reza Fauzan annas', date: '2026-12-15T05:45:00', distance: 8.4, pace: 6.2 },
-      { name: 'Gilang Ramadhan', date: '2026-12-12T17:10:00', distance: 7.0, pace: 6.5 },
-      { name: 'Sinta RM', date: '2026-12-15T08:00:00', distance: 5.0, pace: 7.1 },
-      { name: 'Fajri Zajuli', date: '2026-12-15T14:20:00', distance: 5.13, pace: 6.25 }
+      { name: 'Fajri Zajuli', date: '2026-12-15T14:20:00', distance: 5.13, pace: 6.25 },
+      { name: 'Sinta RM', date: '2026-12-15T08:10:00', distance: 3.00, pace: 8.83 },
+      { name: 'Raka Pratama', date: '2026-12-14T06:30:00', distance: 10.50, pace: 5.45 },
+      { name: 'Dina Maharani', date: '2026-12-13T07:00:00', distance: 7.25, pace: 6.80 },
+      { name: 'Budi Santoso', date: '2026-12-12T17:15:00', distance: 8.40, pace: 6.10 },
+      { name: 'Nadia Putri', date: '2026-12-10T06:45:00', distance: 6.00, pace: 7.15 },
+      { name: 'Andi Wijaya', date: '2026-12-09T18:00:00', distance: 12.00, pace: 5.90 },
+      { name: 'Fajri Zajuli', date: '2026-12-08T06:00:00', distance: 10.20, pace: 6.05 },
+      { name: 'Raka Pratama', date: '2026-12-05T06:20:00', distance: 15.00, pace: 5.30 }
     ];
 
-    let state = {
-      sheetId: '18fK6W_7K1xX_DEFAULT_ID',
-      runsTab: 'Data_Lari',
-      membersTab: 'Data_Anggota',
-      source: 'demo',
+    const state = {
+      isLive: false,
       lastSync: null,
       runs: [...DEMO_RUNS],
-      membersMap: { ...DEMO_MEMBERS },
-      periodMode: 'monthly',
-      weeklyMonth: '2026-12',
-      periodValue: '2026-12',
+      members: { ...DEMO_MEMBERS },
+      periodMode: 'monthly', // 'weekly' | 'monthly' | 'yearly'
+      weekMonthFilter: '2026-12',
+      periodFilter: '2026-12',
       sortBy: 'distance',
-      genderFilter: 'ALL',
+      genderFilter: 'all',
       search: ''
     };
 
     let chartInstance = null;
 
-    function normalizeRunnerKey(name) {
-      return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
-    }
-
-    function formatIDNumber(num) {
-      const n = Number(num);
-      if (!isFinite(n)) return '0,00';
-      return n.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    function formatIDNumber(num, decimals = 2) {
+      if (isNaN(num) || num === null) return '0,00';
+      return Number(num).toLocaleString('id-ID', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
     }
 
     function parseNumberID(val) {
-      if (val === null || val === undefined) return 0;
-      let s = String(val).trim();
-      if (!s) return 0;
-      s = s.replace(/\s+/g, '');
-      if (s.includes(',') && s.includes('.')) {
-        if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
-          s = s.replace(/\./g, '').replace(',', '.');
-        } else {
-          s = s.replace(/,/g, '');
-        }
-      } else if (s.includes(',')) {
-        s = s.replace(',', '.');
+      if (typeof val === 'number') return val;
+      if (!val) return 0;
+      const str = String(val).trim().replace(/\s+/g, '');
+      if (str.includes(',') && str.includes('.')) {
+        return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
       }
-      const n = parseFloat(s);
-      return isFinite(n) ? n : 0;
+      if (str.includes(',')) {
+        return parseFloat(str.replace(',', '.')) || 0;
+      }
+      return parseFloat(str) || 0;
     }
 
-    function parsePaceValue(val) {
-      if (val === null || val === undefined) return 0;
-      const s = String(val).trim();
-      if (!s) return 0;
-      if (s.includes(':')) {
-        const parts = s.split(':').map(Number);
-        if (parts.length >= 2 && isFinite(parts[0]) && isFinite(parts[1])) {
-          const mins = parts.length === 3 ? parts[0] * 60 + parts[1] + parts[2] / 60 : parts[0] + parts[1] / 60;
-          return (mins > 0 && mins < 30) ? mins : 0;
+    function parsePaceToDecimal(val) {
+      if (typeof val === 'number') return val;
+      if (!val) return 0;
+      const str = String(val).trim();
+      if (str.includes(':')) {
+        const parts = str.split(':').map(Number);
+        if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+          return parts[0] + (parts[1] / 60);
         }
       }
-      const n = parseNumberID(s);
-      return (n > 0 && n < 30) ? n : 0;
+      return parseNumberID(str);
     }
 
-    function parseCsv(text) {
-      const rows = [];
-      let row = [], cur = '', inQuotes = false;
-      for (let i = 0; i < text.length; i++) {
-        const c = text[i], next = text[i + 1];
-        if (inQuotes) {
-          if (c === '"' && next === '"') { cur += '"'; i++; }
-          else if (c === '"') inQuotes = false;
-          else cur += c;
-        } else {
-          if (c === '"') inQuotes = true;
-          else if (c === ',') { row.push(cur); cur = ''; }
-          else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
-          else if (c !== '\r') cur += c;
-        }
+    function parseDateObj(str) {
+      if (!str) return null;
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) return d;
+      const match = String(str).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (match) return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+      return null;
+    }
+
+    function getLatestRunDateText() {
+      let latest = null;
+      for (const r of state.runs) {
+        const d = parseDateObj(r.date);
+        if (d && (!latest || d > latest)) latest = d;
       }
-      if (cur.length || row.length) { row.push(cur); rows.push(row); }
-      return rows;
-    }
-
-    function parseMembersRows(rows) {
-      const map = {};
-      rows.forEach(r => {
-        if (!r || r.length < 2) return;
-        let gender = '', name = '';
-        for (let i = 0; i < r.length; i++) {
-          const cell = String(r[i] || '').trim();
-          const low = cell.toLowerCase();
-          if (low === 'laki-laki' || low === 'laki laki' || low === 'l' || low === 'pria') {
-            gender = 'Laki-laki';
-          } else if (low === 'perempuan' || low === 'p' || low === 'wanita') {
-            gender = 'Perempuan';
-          } else if (!name && cell.length > 1 && low !== 'nama' && low !== 'nama pelari' && low !== 'no' && isNaN(Number(cell))) {
-            name = cell;
-          }
-        }
-        if (name && gender) {
-          map[normalizeRunnerKey(name)] = gender;
-        }
-      });
-      return map;
-    }
-
-    function parseRunsRows(rows) {
-      if (!rows || rows.length < 2) return [];
-      const header = rows[0].map(h => String(h || '').trim().toLowerCase());
-      let nameI = header.findIndex(h =>
-        (h.includes('nama') || h === 'name' || h.includes('athlete_name') || h.includes('athlete name') || h === 'athlete') &&
-        !h.includes('url') && !h.includes('link') && !h.includes('id')
-      );
-      let dateI = header.findIndex(h => h.includes('date') || h.includes('tanggal') || h.includes('start'));
-      let distI = header.findIndex(h => h === 'distance' || h.includes('jarak'));
-      let paceI = header.findIndex((h, idx) => idx !== distI && (h.includes('estpace') || h.includes('pace') || h === 'distance'));
-
-      // Fallback aman: jika kolom yang terpilih berisi URL '/athletes/', paksa ke kolom E (index 4)
-      if (nameI < 0 || String(rows[1][nameI] || '').includes('/athletes/')) {
-        nameI = 4;
-      }
-      if (dateI < 0) dateI = 5;
-      if (distI < 0) distI = 6;
-      if (paceI < 0) paceI = 7;
-
-      const out = [];
-      for (let i = 1; i < rows.length; i++) {
-        const r = rows[i];
-        const name = String(r[nameI] || '').trim();
-        const date = String(r[dateI] || '').trim();
-        if (!name || !date) continue;
-        const dist = parseNumberID(r[distI]);
-        if (dist < 0 || dist > 500) continue;
-        const pace = parsePaceValue(r[paceI]);
-        out.push({ name, date, distance: dist, pace });
-      }
-      return out;
-    }
-
-    function getLatestRunDateLabel() {
-      let maxTs = 0;
-      let maxStr = '';
-      state.runs.forEach(r => {
-        if (!r.date) return;
-        const d = new Date(r.date);
-        if (!isNaN(d.getTime()) && d.getTime() > maxTs) {
-          maxTs = d.getTime();
-          maxStr = r.date;
-        }
-      });
-      if (!maxTs) return '';
-      const d = new Date(maxTs);
-      const dd = d.getDate();
-      const mm = MONTH_SHORT[d.getMonth()];
-      const yy = d.getFullYear();
-      const hh = String(d.getHours()).padStart(2, '0');
-      const mi = String(d.getMinutes()).padStart(2, '0');
-      return maxStr.includes('T') ? `${dd} ${mm} ${yy}, ${hh}:${mi}` : `${dd} ${mm} ${yy}`;
+      if (!latest) return '';
+      const dd = latest.getDate();
+      const mm = MONTH_SHORT_ID[latest.getMonth()];
+      const yyyy = latest.getFullYear();
+      const hh = String(latest.getHours()).padStart(2, '0');
+      const min = String(latest.getMinutes()).padStart(2, '0');
+      return `${dd} ${mm} ${yyyy}, ${hh}:${min}`;
     }
 
     function updateStatusBadge() {
       const badge = document.getElementById('db-status-badge');
       const dot = document.getElementById('db-status-dot');
-      const txt = document.getElementById('db-status-text');
-      const syncTxt = document.getElementById('last-sync-text');
+      const text = document.getElementById('db-status-text');
+      const syncEl = document.getElementById('last-sync-text');
 
-      if (state.source === 'gsheet') {
-        badge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 shrink-0';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
-        txt.textContent = 'Live GSheet';
+      if (state.isLive) {
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+        text.textContent = 'Live GSheet';
       } else {
-        badge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25 shrink-0';
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25 shrink-0';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
-        txt.textContent = 'Data Demo';
+        text.textContent = 'Data Demo';
       }
 
       const parts = [];
       if (state.lastSync) {
-        const d = new Date(state.lastSync);
-        const hh = String(d.getHours()).padStart(2, '0');
-        const mi = String(d.getMinutes()).padStart(2, '0');
-        parts.push(`Sync ${hh}:${mi}`);
+        parts.push(`Sync ${state.lastSync}`);
       }
-      const latestRun = getLatestRunDateLabel();
+      const latestRun = getLatestRunDateText();
       if (latestRun) {
         parts.push(`Last update data lari: ${latestRun}`);
       }
-      syncTxt.textContent = parts.length ? '• ' + parts.join(' • ') : '';
+      syncEl.textContent = parts.length ? `• ${parts.join(' • ')}` : '';
     }
 
     function getAvailableMonths() {
-      const set = new Set(['2026-12']);
+      const set = new Set();
       state.runs.forEach(r => {
-        const d = new Date(r.date);
-        if (!isNaN(d.getTime())) {
+        const d = parseDateObj(r.date);
+        if (d) {
           set.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
         }
       });
+      if (!set.size) set.add('2026-12');
       return Array.from(set).sort().reverse();
     }
 
     function getAvailableYears() {
-      const set = new Set(['2026']);
+      const set = new Set();
       state.runs.forEach(r => {
-        const d = new Date(r.date);
-        if (!isNaN(d.getTime())) set.add(String(d.getFullYear()));
+        const d = parseDateObj(r.date);
+        if (d) set.add(String(d.getFullYear()));
       });
+      if (!set.size) set.add('2026');
       return Array.from(set).sort().reverse();
     }
 
-    function getWeeksInMonth(ym) {
-      const [y, m] = ym.split('-').map(Number);
-      const first = new Date(y, m - 1, 1);
-      const last = new Date(y, m, 0);
+    function getAvailableWeeks(monthFilter) {
+      const [y, m] = monthFilter.split('-').map(Number);
+      const firstDay = new Date(y, m - 1, 1);
+      const lastDay = new Date(y, m, 0);
       const weeks = [];
-      let cur = new Date(first);
-      const day = cur.getDay();
-      const diffToMon = (day === 0 ? -6 : 1 - day);
-      cur.setDate(cur.getDate() + diffToMon);
-      while (cur <= last) {
+      let cur = new Date(firstDay);
+      const dayOfWeek = cur.getDay(); // 0=Min, 1=Sen
+      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      cur.setDate(cur.getDate() + diffToMonday);
+
+      while (cur <= lastDay) {
         const start = new Date(cur);
         const end = new Date(cur);
         end.setDate(end.getDate() + 6);
-        const key = `${start.toISOString().slice(0,10)}_${end.toISOString().slice(0,10)}`;
-        const label = `${start.getDate()} ${MONTH_SHORT[start.getMonth()]} ${start.getFullYear()} – ${end.getDate()} ${MONTH_SHORT[end.getMonth()]} ${end.getFullYear()}`;
-        weeks.push({ key, label, start, end });
+        const startKey = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-${String(start.getDate()).padStart(2, '0')}`;
+        const endKey = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
+        const label = `${start.getDate()} ${MONTH_SHORT_ID[start.getMonth()]} ${start.getFullYear()} – ${end.getDate()} ${MONTH_SHORT_ID[end.getMonth()]} ${end.getFullYear()}`;
+        weeks.push({ value: `${startKey}|${endKey}`, label });
         cur.setDate(cur.getDate() + 7);
       }
       return weeks;
@@ -576,162 +513,174 @@
 
     function formatMonthLabel(ym) {
       const [y, m] = ym.split('-').map(Number);
-      return `${MONTH_NAMES[m - 1]} ${y}`;
+      return `${MONTH_NAMES_ID[m - 1]} ${y}`;
     }
 
     function populatePeriodControls() {
-      const mode = state.periodMode;
-      const weeklyWrapper = document.getElementById('weekly-month-wrapper');
-      const weeklyMonthSel = document.getElementById('filter-weekly-month');
-      const label = document.getElementById('filter-period-label');
-      const sel = document.getElementById('filter-month');
-
-      document.querySelectorAll('.period-mode-btn').forEach(btn => {
-        const active = btn.dataset.mode === mode;
-        btn.className = active
-          ? 'period-mode-btn px-3 py-2 sm:py-1 rounded-lg text-sm sm:text-xs font-semibold bg-strava text-white transition'
-          : 'period-mode-btn px-3 py-2 sm:py-1 rounded-lg text-sm sm:text-xs font-semibold text-slate-400 hover:text-white transition';
-      });
+      const weekMonthWrap = document.getElementById('week-month-filter-wrap');
+      const weekMonthSel = document.getElementById('week-month-filter');
+      const periodLabel = document.getElementById('period-filter-label');
+      const periodSel = document.getElementById('period-filter');
 
       const months = getAvailableMonths();
-      if (mode === 'weekly') {
-        weeklyWrapper.classList.remove('hidden');
-        weeklyMonthSel.innerHTML = months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
-        if (!months.includes(state.weeklyMonth)) state.weeklyMonth = months[0];
-        weeklyMonthSel.value = state.weeklyMonth;
-        label.innerHTML = `<i class="fa-regular fa-calendar mr-1 text-strava"></i> Filter Minggu (${formatMonthLabel(state.weeklyMonth)})`;
-        const weeks = getWeeksInMonth(state.weeklyMonth);
-        sel.innerHTML = `<option value="ALL">Semua Minggu (${formatMonthLabel(state.weeklyMonth)})</option>` +
-          weeks.map(w => `<option value="${w.key}">${w.label}</option>`).join('');
-        if (state.periodValue !== 'ALL' && !weeks.some(w => w.key === state.periodValue)) state.periodValue = 'ALL';
-        sel.value = state.periodValue;
-      } else if (mode === 'monthly') {
-        weeklyWrapper.classList.add('hidden');
-        label.innerHTML = `<i class="fa-regular fa-calendar mr-1 text-strava"></i> Filter Bulan`;
-        sel.innerHTML = `<option value="ALL">Semua Bulan</option>` +
-          months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
-        if (state.periodValue !== 'ALL' && !months.includes(state.periodValue)) state.periodValue = months[0];
-        sel.value = state.periodValue;
+      const years = getAvailableYears();
+
+      if (state.periodMode === 'weekly') {
+        weekMonthWrap.classList.remove('hidden');
+        weekMonthSel.innerHTML = months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+        if (!months.includes(state.weekMonthFilter)) state.weekMonthFilter = months[0];
+        weekMonthSel.value = state.weekMonthFilter;
+
+        periodLabel.innerHTML = `<i class="fa-solid fa-calendar-week text-strava"></i><span>Filter Minggu (${formatMonthLabel(state.weekMonthFilter)})</span>`;
+        const weeks = getAvailableWeeks(state.weekMonthFilter);
+        periodSel.innerHTML = `<option value="all-month:${state.weekMonthFilter}">Semua Minggu (${formatMonthLabel(state.weekMonthFilter)})</option>` +
+          weeks.map(w => `<option value="${w.value}">${w.label}</option>`).join('');
+        if (![...periodSel.options].some(o => o.value === state.periodFilter)) {
+          state.periodFilter = periodSel.options[0]?.value || '';
+        }
+        periodSel.value = state.periodFilter;
+      } else if (state.periodMode === 'monthly') {
+        weekMonthWrap.classList.add('hidden');
+        periodLabel.innerHTML = `<i class="fa-solid fa-filter text-strava"></i><span>Filter Bulan</span>`;
+        periodSel.innerHTML = months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+        if (!months.includes(state.periodFilter)) state.periodFilter = months[0];
+        periodSel.value = state.periodFilter;
       } else {
-        weeklyWrapper.classList.add('hidden');
-        label.innerHTML = `<i class="fa-regular fa-calendar mr-1 text-strava"></i> Filter Tahun`;
-        const years = getAvailableYears();
-        sel.innerHTML = `<option value="ALL">Semua Tahun</option>` +
-          years.map(y => `<option value="${y}">Tahun ${y}</option>`).join('');
-        if (state.periodValue !== 'ALL' && !years.includes(state.periodValue)) state.periodValue = years[0];
-        sel.value = state.periodValue;
+        weekMonthWrap.classList.add('hidden');
+        periodLabel.innerHTML = `<i class="fa-solid fa-calendar text-strava"></i><span>Filter Tahun</span>`;
+        periodSel.innerHTML = years.map(y => `<option value="${y}">Tahun ${y}</option>`).join('');
+        if (!years.includes(state.periodFilter)) state.periodFilter = years[0];
+        periodSel.value = state.periodFilter;
       }
     }
 
     function getFilteredRuns() {
       return state.runs.filter(r => {
-        const d = new Date(r.date);
-        if (isNaN(d.getTime())) return false;
-        if (state.periodMode === 'monthly') {
-          if (state.periodValue === 'ALL') return true;
-          const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-          return ym === state.periodValue;
-        } else if (state.periodMode === 'yearly') {
-          if (state.periodValue === 'ALL') return true;
-          return String(d.getFullYear()) === state.periodValue;
-        } else {
-          if (state.periodValue === 'ALL') {
-            const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-            return ym === state.weeklyMonth;
-          }
-          const [sStr, eStr] = state.periodValue.split('_');
-          const ds = d.toISOString().slice(0, 10);
-          return ds >= sStr && ds <= eStr;
+        const d = parseDateObj(r.date);
+        if (!d) return false;
+        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const ymd = `${ym}-${String(d.getDate()).padStart(2, '0')}`;
+
+        if (state.periodMode === 'yearly') {
+          return String(d.getFullYear()) === state.periodFilter;
         }
+        if (state.periodMode === 'monthly') {
+          return ym === state.periodFilter;
+        }
+        if (state.periodMode === 'weekly') {
+          if (state.periodFilter.startsWith('all-month:')) {
+            return ym === state.periodFilter.replace('all-month:', '');
+          }
+          const [startKey, endKey] = state.periodFilter.split('|');
+          return ymd >= startKey && ymd <= endKey;
+        }
+        return true;
       });
+    }
+
+    function getPeriodBadgeLabel() {
+      if (state.periodMode === 'yearly') return `Tahun ${state.periodFilter}`;
+      if (state.periodMode === 'monthly') return formatMonthLabel(state.periodFilter);
+      if (state.periodFilter.startsWith('all-month:')) {
+        return formatMonthLabel(state.periodFilter.replace('all-month:', ''));
+      }
+      const sel = document.getElementById('period-filter');
+      return sel.options[sel.selectedIndex]?.text || 'Mingguan';
     }
 
     function getRankBadge(rank) {
-      if (rank === 1) return `<span class="w-8 h-8 rounded-full bg-amber-400 text-slate-950 font-extrabold text-sm flex items-center justify-center shadow">1</span>`;
-      if (rank === 2) return `<span class="w-8 h-8 rounded-full bg-slate-200 text-slate-900 font-extrabold text-sm flex items-center justify-center shadow">2</span>`;
-      if (rank === 3) return `<span class="w-8 h-8 rounded-full bg-amber-700 text-white font-extrabold text-sm flex items-center justify-center shadow">3</span>`;
-      return `<span class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold text-sm flex items-center justify-center border border-slate-700">${rank}</span>`;
+      if (rank === 1) return `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-400/20 text-amber-300 font-extrabold text-xs border border-amber-400/40">1</span>`;
+      if (rank === 2) return `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-300/20 text-slate-200 font-extrabold text-xs border border-slate-300/40">2</span>`;
+      if (rank === 3) return `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-orange-400/20 text-orange-300 font-extrabold text-xs border border-orange-400/40">3</span>`;
+      return `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-800/80 text-slate-400 font-bold text-xs">${rank}</span>`;
     }
 
     function renderDashboard() {
-      const runs = getFilteredRuns();
+      const periodRuns = getFilteredRuns();
       const map = new Map();
-      runs.forEach(r => {
-        const key = normalizeRunnerKey(r.name);
-        if (!map.has(key)) {
-          map.set(key, {
-            name: r.name,
-            gender: state.membersMap[key] || 'Belum Terdata',
+
+      periodRuns.forEach(r => {
+        const name = (r.name || '').trim();
+        if (!name) return;
+        if (!map.has(name)) {
+          map.set(name, {
+            name,
+            gender: state.members[name] || 'Belum Terdata',
             distance: 0,
             sessions: 0,
-            fastestPace: Infinity,
-            paceSum: 0,
-            paceCount: 0
+            paces: []
           });
         }
-        const entry = map.get(key);
-        entry.distance += r.distance;
+        const entry = map.get(name);
+        entry.distance += Number(r.distance) || 0;
         entry.sessions += 1;
-        if (r.pace > 0) {
-          if (r.pace < entry.fastestPace) entry.fastestPace = r.pace;
-          entry.paceSum += r.pace;
-          entry.paceCount += 1;
-        }
+        if (r.pace > 0) entry.paces.push(Number(r.pace));
       });
 
-      let runners = Array.from(map.values()).map(r => ({
-        ...r,
-        fastestPace: r.fastestPace === Infinity ? 0 : r.fastestPace,
-        avgPace: r.paceCount ? r.paceSum / r.paceCount : 0
+      const aggregated = Array.from(map.values()).map(item => ({
+        ...item,
+        fastestPace: item.paces.length ? Math.min(...item.paces) : 0,
+        avgPace: item.paces.length ? item.paces.reduce((a, b) => a + b, 0) / item.paces.length : 0
       }));
 
-      const sortFn = (a, b) => {
+      // Gender filter
+      let genderFiltered = aggregated.filter(r => state.genderFilter === 'all' || r.gender === state.genderFilter);
+      // Search filter
+      if (state.search.trim()) {
+        const q = state.search.toLowerCase();
+        genderFiltered = genderFiltered.filter(r => r.name.toLowerCase().includes(q));
+      }
+
+      // Sorting
+      genderFiltered.sort((a, b) => {
         if (state.sortBy === 'sessions') return b.sessions - a.sessions || b.distance - a.distance;
         if (state.sortBy === 'fastestPace') return (a.fastestPace || 999) - (b.fastestPace || 999);
         if (state.sortBy === 'avgPace') return (a.avgPace || 999) - (b.avgPace || 999);
         return b.distance - a.distance;
-      };
-      runners.sort(sortFn);
-      runners.forEach((r, i) => { r.overallRank = i + 1; });
+      });
 
-      // KPI berdasarkan genderFilter
-      const genderFiltered = state.genderFilter === 'ALL'
-        ? runners
-        : runners.filter(r => r.gender === state.genderFilter);
-
+      // KPIs
       const totalDist = genderFiltered.reduce((s, r) => s + r.distance, 0);
       const totalSess = genderFiltered.reduce((s, r) => s + r.sessions, 0);
-      const paceRunners = genderFiltered.filter(r => r.avgPace > 0);
-      const avgPace = paceRunners.length
-        ? paceRunners.reduce((s, r) => s + r.avgPace, 0) / paceRunners.length
-        : 0;
+      const activeCount = genderFiltered.length;
+      const validPaces = genderFiltered.filter(r => r.avgPace > 0).map(r => r.avgPace);
+      const avgPace = validPaces.length ? validPaces.reduce((a, b) => a + b, 0) / validPaces.length : 0;
 
       document.getElementById('kpi-distance').textContent = formatIDNumber(totalDist);
-      document.getElementById('kpi-sessions').textContent = totalSess;
-      document.getElementById('kpi-runners').textContent = genderFiltered.length;
+      document.getElementById('kpi-sessions').textContent = totalSess.toLocaleString('id-ID');
+      document.getElementById('kpi-runners').textContent = activeCount.toLocaleString('id-ID');
       document.getElementById('kpi-pace').textContent = formatIDNumber(avgPace);
 
-      // Chart badge
-      const sel = document.getElementById('filter-month');
-      const periodText = sel.options[sel.selectedIndex]?.text || 'Semua';
-      const badgeText = state.genderFilter === 'ALL' ? periodText : `${periodText} • ${state.genderFilter}`;
-      document.getElementById('chart-period-badge').textContent = badgeText;
+      // Chart subtitle & badge
+      const sortLabels = {
+        distance: 'Total Jarak (km)',
+        sessions: 'Total Sesi Lari',
+        fastestPace: 'Pace Tercepat',
+        avgPace: 'Rata-rata Pace'
+      };
+      document.getElementById('chart-subtitle').textContent = `Berdasarkan ${sortLabels[state.sortBy]}`;
+      const genderText = state.genderFilter === 'all' ? '' : ` • ${state.genderFilter}`;
+      document.getElementById('chart-badge').textContent = `${getPeriodBadgeLabel()}${genderText}`;
 
       // Render Top 5 Chart
       const top5 = genderFiltered.slice(0, 5);
+      const isMobileChart = window.innerWidth < 640;
       const ctx = document.getElementById('topChart').getContext('2d');
       if (chartInstance) chartInstance.destroy();
       chartInstance = new Chart(ctx, {
         type: 'bar',
         data: {
-          labels: top5.map(r => r.name.length > 14 ? r.name.slice(0, 14) + '…' : r.name),
+          labels: top5.map(r => {
+            const maxLen = isMobileChart ? 10 : 14;
+            return r.name.length > maxLen ? r.name.slice(0, maxLen) + '…' : r.name;
+          }),
           datasets: [{
             label: state.sortBy === 'sessions' ? 'Sesi' : (state.sortBy.includes('Pace') ? 'Pace' : 'Jarak (km)'),
             data: top5.map(r => state.sortBy === 'sessions' ? r.sessions : (state.sortBy === 'fastestPace' ? r.fastestPace : (state.sortBy === 'avgPace' ? r.avgPace : r.distance))),
             backgroundColor: '#10b981',
             hoverBackgroundColor: '#34d399',
             borderRadius: 10,
-            maxBarThickness: 48
+            maxBarThickness: isMobileChart ? 34 : 48
           }]
         },
         options: {
@@ -739,178 +688,242 @@
           maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
-            x: { ticks: { color: '#e2e8f0', font: { size: 12, weight: '600' } }, grid: { display: false } },
-            y: { beginAtZero: true, ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(52, 211, 153, 0.12)' } }
+            x: { ticks: { color: '#e2e8f0', font: { size: isMobileChart ? 10 : 12, weight: '600' } }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { color: '#94a3b8', font: { size: isMobileChart ? 10 : 11 } }, grid: { color: 'rgba(52, 211, 153, 0.12)' } }
           }
         }
       });
 
-      // Search filter
-      const q = state.search.trim().toLowerCase();
-      const displayed = q ? genderFiltered.filter(r => r.name.toLowerCase().includes(q)) : genderFiltered;
-      document.getElementById('leaderboard-subtitle').textContent =
-        `Menampilkan ${displayed.length} pelari${state.genderFilter !== 'ALL' ? ' • ' + state.genderFilter : ''}`;
+      // Leaderboard
+      const tbody = document.getElementById('leaderboard-tbody');
+      const mobileList = document.getElementById('leaderboard-mobile');
+      const emptyState = document.getElementById('empty-state');
+      document.getElementById('leaderboard-count').textContent = `Menampilkan ${genderFiltered.length} pelari`;
 
-      // Mobile Cards
-      document.getElementById('leaderboard-mobile').innerHTML = displayed.map((r, i) => {
-        const genderBadge = r.gender === 'Perempuan'
-          ? 'bg-pink-500/15 text-pink-300 border border-pink-500/25'
-          : (r.gender === 'Belum Terdata'
-            ? 'bg-slate-700/60 text-slate-300 border border-slate-600/50'
-            : 'bg-sky-500/15 text-sky-300 border border-sky-500/25');
-        const rankSub = (state.genderFilter !== 'ALL' && r.overallRank !== i + 1)
-          ? `<span class="text-[10px] text-slate-400">Asli #${r.overallRank}</span>` : '';
-        return `
-          <div class="rounded-2xl bg-slate-900/90 border border-slate-800/90 p-4 flex items-center gap-3.5 shadow-sm">
-            <div class="shrink-0 flex flex-col items-center gap-0.5">${getRankBadge(i + 1)}${rankSub}</div>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-2">
-                <h3 class="font-bold text-base text-white truncate">${r.name}</h3>
-                <span class="text-xs px-2 py-0.5 rounded-md font-semibold ${genderBadge}">${r.gender === 'Perempuan' ? 'P' : (r.gender === 'Belum Terdata' ? '?' : 'L')}</span>
+      if (!genderFiltered.length) {
+        tbody.innerHTML = '';
+        mobileList.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      tbody.innerHTML = genderFiltered.map((r, i) => `
+        <tr class="hover:bg-emerald-500/5 transition">
+          <td class="py-3 px-4">${getRankBadge(i + 1)}</td>
+          <td class="py-3 px-4 font-semibold text-white">${r.name}</td>
+          <td class="py-3 px-4">
+            <span class="text-xs font-medium px-2.5 py-0.5 rounded-full ${r.gender === 'Perempuan' ? 'bg-pink-500/15 text-pink-300' : (r.gender === 'Belum Terdata' ? 'bg-slate-700/60 text-slate-300' : 'bg-sky-500/15 text-sky-300')}">${r.gender}</span>
+          </td>
+          <td class="py-3 px-4 text-right font-bold text-emerald-300">${formatIDNumber(r.distance)} km</td>
+          <td class="py-3 px-4 text-center text-slate-200">${r.sessions}x</td>
+          <td class="py-3 px-4 text-right text-slate-200">${r.fastestPace ? formatIDNumber(r.fastestPace) : '-'}</td>
+          <td class="py-3 px-4 text-right text-slate-300">${r.avgPace ? formatIDNumber(r.avgPace) : '-'}</td>
+        </tr>
+      `).join('');
+
+      mobileList.innerHTML = genderFiltered.map((r, i) => `
+        <div class="p-3 rounded-xl bg-slate-950/45 border border-emerald-500/15 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            ${getRankBadge(i + 1)}
+            <div class="min-w-0">
+              <p class="font-bold text-sm text-white truncate">${r.name}</p>
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-300 mt-0.5">
+                <span class="font-semibold ${r.gender === 'Perempuan' ? 'text-pink-300' : (r.gender === 'Belum Terdata' ? 'text-slate-400' : 'text-sky-300')}">${r.gender === 'Perempuan' ? 'P' : (r.gender === 'Belum Terdata' ? '?' : 'L')}</span>
+                <span>• Sesi ${r.sessions}x</span>
+                <span>• Fastest ${r.fastestPace ? formatIDNumber(r.fastestPace) : '-'}</span>
+                <span>• Avg ${r.avgPace ? formatIDNumber(r.avgPace) : '-'}</span>
               </div>
-              <div class="grid grid-cols-3 gap-2 mt-2.5 text-xs">
-                <div>
-                  <span class="text-slate-400 block">Sesi</span>
-                  <span class="font-bold text-slate-100 text-sm">${r.sessions}x</span>
-                </div>
-                <div>
-                  <span class="text-slate-400 block">Fastest</span>
-                  <span class="font-bold text-emerald-400 text-sm">${formatIDNumber(r.fastestPace)}</span>
-                </div>
-                <div>
-                  <span class="text-slate-400 block">Avg Pace</span>
-                  <span class="font-bold text-slate-100 text-sm">${formatIDNumber(r.avgPace)}</span>
-                </div>
-              </div>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="text-lg font-extrabold text-strava leading-none">${formatIDNumber(r.distance)}</div>
-              <div class="text-xs text-slate-400 font-semibold mt-1">km</div>
             </div>
           </div>
-        `;
-      }).join('') || `<div class="text-center py-8 text-sm text-slate-400">Tidak ada data pelari untuk filter ini.</div>`;
-
-      // Desktop Table
-      document.getElementById('leaderboard-desktop').innerHTML = displayed.map((r, i) => {
-        const genderBadge = r.gender === 'Perempuan'
-          ? 'bg-pink-500/15 text-pink-300 border border-pink-500/25'
-          : (r.gender === 'Belum Terdata'
-            ? 'bg-slate-700/60 text-slate-300 border border-slate-600/50'
-            : 'bg-sky-500/15 text-sky-300 border border-sky-500/25');
-        const rankSub = (state.genderFilter !== 'ALL' && r.overallRank !== i + 1)
-          ? `<div class="text-[10px] text-slate-400 mt-0.5">Asli #${r.overallRank}</div>` : '';
-        return `
-          <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-3 px-4 text-center"><div class="flex flex-col items-center">${getRankBadge(i + 1)}${rankSub}</div></td>
-            <td class="py-3 px-4 font-bold text-white">${r.name}</td>
-            <td class="py-3 px-4"><span class="text-xs px-2.5 py-1 rounded-full font-semibold ${genderBadge}">${r.gender}</span></td>
-            <td class="py-3 px-4 text-right font-extrabold text-strava">${formatIDNumber(r.distance)} km</td>
-            <td class="py-3 px-4 text-center font-semibold text-slate-200">${r.sessions}</td>
-            <td class="py-3 px-4 text-right font-semibold text-emerald-400">${formatIDNumber(r.fastestPace)}</td>
-            <td class="py-3 px-4 text-right font-semibold text-slate-200">${formatIDNumber(r.avgPace)}</td>
-          </tr>
-        `;
-      }).join('') || `<tr><td colspan="7" class="text-center py-8 text-sm text-slate-400">Tidak ada data pelari untuk filter ini.</td></tr>`;
-
-      updateStatusBadge();
+          <div class="text-right shrink-0">
+            <p class="text-base font-extrabold text-emerald-300 leading-none">${formatIDNumber(r.distance)}</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">km</p>
+          </div>
+        </div>
+      `).join('');
     }
 
-    // Admin Modal Logic
-    function openAdminModal() {
-      const m = document.getElementById('admin-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-      document.getElementById('sheet-id-input').value = state.sheetId;
-      document.getElementById('sheet-runs-tab').value = state.runsTab;
-      document.getElementById('sheet-members-tab').value = state.membersTab;
+    function resetGenderFilter() {
+      state.genderFilter = 'all';
+      document.querySelectorAll('.gender-btn').forEach(b => {
+        b.className = b.dataset.gender === 'all'
+          ? 'gender-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-strava text-slate-950'
+          : 'gender-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white';
+      });
+      renderDashboard();
     }
-    function closeAdminModal() {
-      const m = document.getElementById('admin-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+
+    function extractSheetId(input) {
+      if (!input) return '';
+      const trimmed = input.trim();
+      const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      return match ? match[1] : trimmed;
     }
-    function loginAdmin() {
-      const pw = document.getElementById('admin-password').value;
-      const err = document.getElementById('admin-login-error');
-      if (pw === ADMIN_PASS) {
-        err.classList.add('hidden');
-        document.getElementById('admin-login-section').classList.add('hidden');
-        document.getElementById('admin-panel-section').classList.remove('hidden');
-      } else {
-        err.textContent = 'Password salah!';
-        err.classList.remove('hidden');
+
+    async function fetchSheetGviz(sheetId, tabName) {
+      const baseUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json`;
+      const tryUrls = tabName
+        ? [`${baseUrl}&sheet=${encodeURIComponent(tabName)}`, baseUrl]
+        : [baseUrl];
+
+      let lastErr = null;
+      for (const url of tryUrls) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const text = await res.text();
+          if (!text.includes('{') || !text.includes('}')) continue;
+          const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
+          const parsed = JSON.parse(jsonStr);
+          if (parsed?.status === 'ok' && parsed?.table?.rows?.length) {
+            return parsed;
+          }
+        } catch (err) {
+          lastErr = err;
+        }
       }
+      throw lastErr || new Error('Tab tidak ditemukan atau akses spreadsheet belum publik.');
     }
+
+    function parseMembersRows(gviz) {
+      const members = {};
+      const rows = gviz?.table?.rows || [];
+      rows.forEach(row => {
+        const c = row.c || [];
+        const name = c[0]?.v ? String(c[0].v).trim() : '';
+        const gender = c[1]?.v ? String(c[1].v).trim() : '';
+        if (name && gender) {
+          members[name] = gender.toLowerCase().startsWith('p') ? 'Perempuan' : (gender.toLowerCase().startsWith('l') ? 'Laki-laki' : gender);
+        }
+      });
+      return members;
+    }
+
+    function parseRunsRows(gviz) {
+      const cols = gviz?.table?.cols || [];
+      const header = cols.map(c => (c?.label || '').toLowerCase());
+      const rows = gviz?.table?.rows || [];
+
+      // Deteksi kolom sesuai struktur baru:
+      // A(0): Athlete, B(1): Activity, C(2): Type, D(3): Location,
+      // E(4): Name, F(5): Date, G(6): Dista, H(7): pace, ..., N(13): Status
+      let nameI = header.findIndex((h, idx) => (h.includes('nama') || h.includes('name')) && idx !== 0);
+      if (nameI === -1) nameI = 4; // Kolom E: Name
+
+      let dateI = header.findIndex(h => h.includes('date') || h.includes('tanggal') || h.includes('start') || h.includes('waktu'));
+      if (dateI === -1) dateI = 5; // Kolom F: Date
+
+      let distI = header.findIndex(h => h.includes('dist') || h.includes('jarak') || h.includes('km'));
+      if (distI === -1) distI = 6; // Kolom G: Dista
+
+      let paceI = header.findIndex(h => h === 'pace' || (h.includes('pace') && !h.includes('est')));
+      if (paceI === -1) paceI = 7; // Kolom H: pace
+
+      const parsed = [];
+      rows.forEach(row => {
+        const c = row.c || [];
+        let name = c[nameI]?.v != null ? String(c[nameI].v).trim() : '';
+        // Abaikan jika masih berupa URL /athletes/... atau header
+        if (!name || name.startsWith('/athletes/') || name.startsWith('http') || name.toLowerCase() === 'name') {
+          const fallbackCell = c[4];
+          if (fallbackCell?.v && !String(fallbackCell.v).startsWith('/athletes/') && String(fallbackCell.v).toLowerCase() !== 'name') {
+            name = String(fallbackCell.v).trim();
+          } else {
+            return;
+          }
+        }
+        const dateCell = c[dateI];
+        const dateVal = dateCell?.f || dateCell?.v || '';
+        const distCell = c[distI];
+        const distVal = parseNumberID(distCell?.f || distCell?.v || 0);
+        const paceCell = c[paceI];
+        const paceVal = parsePaceToDecimal(paceCell?.f || paceCell?.v || 0);
+
+        if (distVal > 0 || dateVal) {
+          parsed.push({ name, date: dateVal, distance: distVal, pace: paceVal });
+        }
+      });
+      return parsed;
+    }
+
+    async function syncFromSheet(sheetId, tabRuns, tabMembers) {
+      const [runsJson, membersJson] = await Promise.all([
+        fetchSheetGviz(sheetId, tabRuns),
+        fetchSheetGviz(sheetId, tabMembers).catch(() => null)
+      ]);
+      const runs = parseRunsRows(runsJson);
+      const members = membersJson ? parseMembersRows(membersJson) : {};
+      if (!runs.length) throw new Error('Data lari kosong');
+
+      state.runs = runs;
+      state.members = members;
+      state.isLive = true;
+      const now = new Date();
+      state.lastSync = `${String(now.getHours()).padStart(2, '0')}.${String(now.getMinutes()).padStart(2, '0')}`;
+
+      populatePeriodControls();
+      updateStatusBadge();
+      renderDashboard();
+    }
+
+    function openAdminModal() {
+      document.getElementById('sheet-id-input').value = localStorage.getItem('recap_sheet_id') || DEFAULT_SHEET_CONFIG.sheetId;
+      document.getElementById('tab-runs-input').value = localStorage.getItem('recap_tab_runs') || 'data_lari';
+      document.getElementById('tab-members-input').value = localStorage.getItem('recap_tab_members') || 'data_pelari';
+      document.getElementById('admin-error-msg').classList.add('hidden');
+      document.getElementById('admin-modal').classList.remove('hidden');
+    }
+
+    function closeAdminModal() {
+      document.getElementById('admin-modal').classList.add('hidden');
+    }
+
     function logoutAdmin() {
-      document.getElementById('admin-password').value = '';
-      document.getElementById('admin-login-section').classList.remove('hidden');
-      document.getElementById('admin-panel-section').classList.add('hidden');
       closeAdminModal();
     }
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-    }
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state = { ...state, ...parsed };
-        }
-      } catch (e) {}
-    }
+
     async function saveAndSync() {
-      const msg = document.getElementById('admin-sync-msg');
-      const btn = document.getElementById('btn-sync-db');
-      let rawInput = document.getElementById('sheet-id-input').value.trim();
-      const match = rawInput.match(/\/d\/([a-zA-Z0-9-_]+)/);
-      if (match) {
-        rawInput = match[1];
-        document.getElementById('sheet-id-input').value = rawInput;
+      const rawInput = document.getElementById('sheet-id-input').value;
+      const sheetId = extractSheetId(rawInput);
+      const tabRuns = document.getElementById('tab-runs-input').value.trim() || 'data_lari';
+      const tabMembers = document.getElementById('tab-members-input').value.trim() || 'data_pelari';
+      const errEl = document.getElementById('admin-error-msg');
+      const btn = document.getElementById('save-sync-btn');
+
+      if (!sheetId) {
+        errEl.textContent = 'Masukkan Google Sheet ID atau URL lengkap terlebih dahulu.';
+        errEl.classList.remove('hidden');
+        return;
       }
-      state.sheetId = rawInput;
-      state.runsTab = document.getElementById('sheet-runs-tab').value.trim() || 'Data_Lari';
-      state.membersTab = document.getElementById('sheet-members-tab').value.trim() || 'Data_Anggota';
+
+      errEl.classList.add('hidden');
       btn.disabled = true;
-      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Menyinkronkan...`;
-      msg.classList.add('hidden');
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Menyinkronkan...</span>';
+
       try {
-        const runsUrl = `https://docs.google.com/spreadsheets/d/${state.sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(state.runsTab)}`;
-        const memUrl = `https://docs.google.com/spreadsheets/d/${state.sheetId}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(state.membersTab)}`;
-        const [runsRes, memRes] = await Promise.all([fetch(runsUrl), fetch(memUrl)]);
-        if (!runsRes.ok) throw new Error('Gagal mengambil Data_Lari');
-        const runsCsv = await runsRes.text();
-        const memCsv = memRes.ok ? await memRes.text() : '';
-        state.runs = parseRunsRows(parseCsv(runsCsv));
-        if (memCsv) state.membersMap = parseMembersRows(parseCsv(memCsv));
-        state.source = 'gsheet';
-        state.lastSync = new Date().toISOString();
-        saveState();
-        populatePeriodControls();
-        renderDashboard();
-        msg.textContent = `Berhasil sync ${state.runs.length} sesi lari & ${Object.keys(state.membersMap).length} anggota.`;
-        msg.className = 'text-xs text-emerald-400';
-        msg.classList.remove('hidden');
+        await syncFromSheet(sheetId, tabRuns, tabMembers);
+        localStorage.setItem('recap_sheet_id', sheetId);
+        localStorage.setItem('recap_tab_runs', tabRuns);
+        localStorage.setItem('recap_tab_members', tabMembers);
+        closeAdminModal();
       } catch (e) {
-        msg.textContent = 'Gagal sync: pastikan Sheet ID benar & akses publik aktif.';
-        msg.className = 'text-xs text-rose-400';
-        msg.classList.remove('hidden');
+        errEl.textContent = 'Gagal sync: pastikan Sheet ID benar & akses publik aktif.';
+        errEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<i class="fa-solid fa-rotate mr-1.5"></i> Simpan & Sync DB`;
+        btn.innerHTML = '<i class="fa-solid fa-rotate"></i><span>Simpan & Sync DB</span>';
       }
     }
+
     function resetToDemo() {
-      state.source = 'demo';
-      state.lastSync = new Date().toISOString();
+      localStorage.removeItem('recap_sheet_id');
+      state.isLive = false;
+      state.lastSync = null;
       state.runs = [...DEMO_RUNS];
-      state.membersMap = { ...DEMO_MEMBERS };
-      state.periodMode = 'monthly';
-      state.periodValue = '2026-12';
-      state.genderFilter = 'ALL';
-      saveState();
+      state.members = { ...DEMO_MEMBERS };
       populatePeriodControls();
+      updateStatusBadge();
       renderDashboard();
       closeAdminModal();
     }
@@ -919,36 +932,34 @@
     document.querySelectorAll('.period-mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         state.periodMode = btn.dataset.mode;
-        state.periodValue = state.periodMode === 'weekly' ? 'ALL' : (state.periodMode === 'yearly' ? getAvailableYears()[0] : getAvailableMonths()[0]);
-        state.genderFilter = 'ALL';
-        document.querySelectorAll('.gender-btn').forEach(b => {
-          b.className = b.dataset.gender === 'ALL'
-            ? 'gender-btn px-3 py-2 sm:py-1.5 rounded-lg text-sm sm:text-xs font-semibold bg-strava text-white transition'
-            : 'gender-btn px-3 py-2 sm:py-1.5 rounded-lg text-sm sm:text-xs font-semibold text-slate-400 hover:text-white transition';
+        document.querySelectorAll('.period-mode-btn').forEach(b => {
+          b.className = b === btn
+            ? 'period-mode-btn px-3 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-strava text-slate-950 shadow'
+            : 'period-mode-btn px-3 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white';
         });
+        resetGenderFilter();
         populatePeriodControls();
         renderDashboard();
       });
     });
 
-    document.getElementById('filter-weekly-month').addEventListener('change', e => {
-      state.weeklyMonth = e.target.value;
-      state.periodValue = 'ALL';
+    document.getElementById('week-month-filter').addEventListener('change', e => {
+      state.weekMonthFilter = e.target.value;
       populatePeriodControls();
       renderDashboard();
     });
 
-    document.getElementById('filter-month').addEventListener('change', e => {
-      state.periodValue = e.target.value;
+    document.getElementById('period-filter').addEventListener('change', e => {
+      state.periodFilter = e.target.value;
       renderDashboard();
     });
 
-    document.getElementById('filter-sort').addEventListener('change', e => {
+    document.getElementById('sort-select').addEventListener('change', e => {
       state.sortBy = e.target.value;
       renderDashboard();
     });
 
-    document.getElementById('search-runner').addEventListener('input', e => {
+    document.getElementById('search-input').addEventListener('input', e => {
       state.search = e.target.value;
       renderDashboard();
     });
@@ -958,18 +969,23 @@
         state.genderFilter = btn.dataset.gender;
         document.querySelectorAll('.gender-btn').forEach(b => {
           b.className = b === btn
-            ? 'gender-btn px-3 py-2 sm:py-1.5 rounded-lg text-sm sm:text-xs font-semibold bg-strava text-white transition'
-            : 'gender-btn px-3 py-2 sm:py-1.5 rounded-lg text-sm sm:text-xs font-semibold text-slate-400 hover:text-white transition';
+            ? 'gender-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-strava text-slate-950'
+            : 'gender-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white';
         });
         renderDashboard();
       });
     });
 
     // Init
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
+    window.addEventListener('load', () => {
       populatePeriodControls();
+      updateStatusBadge();
       renderDashboard();
+
+      const activeSheetId = DEFAULT_SHEET_CONFIG.sheetId;
+      if (activeSheetId) {
+        syncFromSheet(activeSheetId, DEFAULT_SHEET_CONFIG.tabRuns, DEFAULT_SHEET_CONFIG.tabMembers).catch(() => {});
+      }
     });
   </script>
 </body>
