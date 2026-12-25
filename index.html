@@ -441,6 +441,50 @@
       return parseNumberID(str);
     }
 
+    function parseDurationToMinutes(val) {
+      if (typeof val === 'number') {
+        // Google Sheets menyimpan durasi sebagai pecahan hari (mis. 0.0322 = 46.4 menit)
+        if (val > 0 && val < 2) return val * 1440;
+        return val;
+      }
+      if (!val) return 0;
+      const str = String(val).trim();
+      const gvizDate = str.match(/Date\(\d+,\d+,\d+,(\d+),(\d+),(\d+)\)/);
+      if (gvizDate) {
+        return (Number(gvizDate[1]) * 60) + Number(gvizDate[2]) + (Number(gvizDate[3]) / 60);
+      }
+      if (str.includes(':')) {
+        const parts = str.split(':').map(Number);
+        if (parts.length === 3 && !isNaN(parts[0]) && !isNaN(parts[1]) && !isNaN(parts[2])) {
+          return (parts[0] * 60) + parts[1] + (parts[2] / 60);
+        }
+        if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+          return parts[0] + (parts[1] / 60);
+        }
+      }
+      return parseNumberID(str);
+    }
+
+    function normalizeDistanceKm(rawDist, paceMin, durationMin) {
+      const d = Number(rawDist) || 0;
+      if (d <= 0) return 0;
+
+      // Cross-check skala jarak terhadap estimasi Duration (menit) / Pace (menit per km)
+      const expectedDist = (paceMin > 0 && durationMin > 0) ? (durationMin / paceMin) : 0;
+      if (expectedDist > 0) {
+        const ratio = d / expectedDist;
+        if (d >= 10 && ratio >= 5000 && ratio <= 20000) return d / 10000;
+        if (d >= 10 && ratio >= 500 && ratio <= 2000) return d / 1000;
+        if (d >= 20 && ratio >= 50 && ratio <= 200) return d / 100;
+        if (d >= 45 && ratio >= 5 && ratio <= 20) return d / 10;
+      }
+
+      // Fallback jika Duration/Pace kosong tapi nilai jarak tidak wajar untuk 1 sesi lari
+      if (d >= 30000) return d / 10000;
+      if (d >= 300) return d / 1000;
+      return d;
+    }
+
     function parseDateObj(str) {
       if (!str) return null;
       const s = String(str).trim();
@@ -660,9 +704,7 @@
             gender: state.members[key] || 'Belum Terdata',
             distance: 0,
             sessions: 0,
-            paces: [],
-            weightedPaceTime: 0,
-            weightedPaceDist: 0
+            paces: []
           });
         }
         const entry = map.get(key);
@@ -670,21 +712,14 @@
         const pace = Number(r.pace) || 0;
         entry.distance += dist;
         entry.sessions += 1;
-        if (pace > 0) {
-          entry.paces.push(pace);
-          if (dist > 0) {
-            entry.weightedPaceTime += pace * dist;
-            entry.weightedPaceDist += dist;
-          }
-        }
+        if (pace > 0) entry.paces.push(pace);
       });
 
       const aggregated = Array.from(map.values()).map(item => ({
         ...item,
         fastestPace: item.paces.length ? Math.min(...item.paces) : 0,
-        avgPace: item.weightedPaceDist > 0
-          ? item.weightedPaceTime / item.weightedPaceDist
-          : (item.paces.length ? item.paces.reduce((a, b) => a + b, 0) / item.paces.length : 0)
+        // Rata-rata sederhana sesuai rumus AVERAGE di tab Dashboard Google Sheet
+        avgPace: item.paces.length ? item.paces.reduce((a, b) => a + b, 0) / item.paces.length : 0
       }));
 
       let genderFiltered = aggregated.filter(r => state.genderFilter === 'all' || r.gender === state.genderFilter);
@@ -703,14 +738,10 @@
       const totalDist = genderFiltered.reduce((s, r) => s + r.distance, 0);
       const totalSess = genderFiltered.reduce((s, r) => s + r.sessions, 0);
       const activeCount = genderFiltered.length;
-      const totalWeightedTime = genderFiltered.reduce((s, r) => s + (r.weightedPaceTime || 0), 0);
-      const totalWeightedDist = genderFiltered.reduce((s, r) => s + (r.weightedPaceDist || 0), 0);
-      const avgPace = totalWeightedDist > 0
-        ? totalWeightedTime / totalWeightedDist
-        : (() => {
-            const validPaces = genderFiltered.filter(r => r.avgPace > 0).map(r => r.avgPace);
-            return validPaces.length ? validPaces.reduce((a, b) => a + b, 0) / validPaces.length : 0;
-          })();
+      const allValidPaces = genderFiltered.flatMap(r => r.paces);
+      const avgPace = allValidPaces.length
+        ? allValidPaces.reduce((a, b) => a + b, 0) / allValidPaces.length
+        : 0;
 
       document.getElementById('kpi-distance').textContent = formatIDNumber(totalDist);
       document.getElementById('kpi-sessions').textContent = totalSess.toLocaleString('id-ID');
@@ -897,7 +928,8 @@
       const header = cols.map(c => (c?.label || '').toLowerCase().trim());
       const rows = gviz?.table?.rows || [];
 
-      // Kunci ke struktur asli tab data_lari: E(4)=Name, F(5)=Date, G(6)=Distance, H(7)=pace, O(14)=Status
+      // Kunci ke struktur asli tab data_lari:
+      // E(4)=Name, F(5)=Date, G(6)=Distance, H(7)=pace, J(9)=Duration, M(12)=EstPace, O(14)=Status
       let nameI = header.findIndex((h, idx) => (h === 'name' || h === 'nama') && idx !== 0);
       if (nameI === -1) nameI = 4;
 
@@ -910,11 +942,19 @@
       let paceI = header.findIndex(h => h === 'pace');
       if (paceI === -1) paceI = 7;
 
+      let durI = header.findIndex(h => h.includes('durat') || h.includes('durasi'));
+      if (durI === -1) durI = 9;
+
+      let estPaceI = header.findIndex(h => h.includes('estpace'));
+      if (estPaceI === -1) estPaceI = 12;
+
       let statusI = header.findIndex(h => h === 'status');
       if (statusI === -1) statusI = 14;
 
       const parsed = [];
       let skippedByStatus = 0;
+      let normalizedCount = 0;
+      const sampleNormalized = [];
 
       rows.forEach(row => {
         const c = row.c || [];
@@ -934,19 +974,36 @@
 
         const dateCell = c[dateI];
         const dateVal = dateCell?.v || dateCell?.f || '';
-        const distCell = c[distI];
-        const distVal = typeof distCell?.v === 'number'
-          ? distCell.v
-          : parseNumberID(String(distCell?.f || distCell?.v || 0).replace(/km/gi, ''));
+
         const paceCell = c[paceI];
         const paceVal = parsePaceToDecimal(paceCell?.f || paceCell?.v || 0);
+
+        const estPaceCell = c[estPaceI];
+        const estPaceVal = parsePaceToDecimal(estPaceCell?.f || estPaceCell?.v || 0);
+
+        const durCell = c[durI];
+        const durMin = parseDurationToMinutes(durCell?.f || durCell?.v || 0);
+
+        const distCell = c[distI];
+        const rawDist = typeof distCell?.v === 'number'
+          ? distCell.v
+          : parseNumberID(String(distCell?.f || distCell?.v || 0).replace(/km/gi, ''));
+        const distVal = normalizeDistanceKm(rawDist, paceVal || estPaceVal, durMin);
+
+        if (rawDist !== distVal) {
+          normalizedCount++;
+          if (sampleNormalized.length < 5) {
+            sampleNormalized.push({ name, rawV: distCell?.v, rawF: distCell?.f, durMin: Number(durMin.toFixed(2)), paceVal: Number(paceVal.toFixed(2)), fixedDist: Number(distVal.toFixed(2)) });
+          }
+        }
 
         if (distVal > 0 || dateVal) {
           parsed.push({ name, date: dateVal, distance: distVal, pace: paceVal });
         }
       });
 
-      console.log(`[Recap] Total baris GSheet: ${rows.length}, Valid: ${parsed.length}, Dilewati Status!=OK: ${skippedByStatus}`);
+      console.log(`[Recap] Total baris: ${rows.length}, Valid: ${parsed.length}, Dilewati Status!=OK: ${skippedByStatus}, Skala jarak dinormalisasi: ${normalizedCount}`);
+      if (sampleNormalized.length) console.log('[Recap] Sampel normalisasi jarak:', sampleNormalized);
       return parsed;
     }
 
