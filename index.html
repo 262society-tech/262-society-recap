@@ -69,6 +69,7 @@
     /* Custom scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: rgba(6, 18, 20, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(16, 18, 129, 0.4); border-radius: 999px; }
     ::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.4); border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, 0.7); }
   </style>
@@ -95,14 +96,19 @@
         </div>
       </div>
 
-      <!-- Logo Kanan: 2.png & Tombol Admin -->
+      <!-- Logo Kanan: 2.png, Tombol Admin & Diagnosa Data -->
       <div class="order-2 md:order-3 flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         <div class="w-12 h-12 sm:w-20 sm:h-20 md:w-24 md:h-24 flex items-center justify-center shrink-0">
           <img src="2.png" alt="Logo Kanan" class="w-full h-full object-contain mix-blend-screen drop-shadow-[0_0_14px_rgba(16,185,129,0.4)]" onerror="this.onerror=null;this.style.display='none';" />
         </div>
-        <button onclick="openAdminModal()" id="header-admin-btn" title="Admin Database" aria-label="Admin Database" class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-95 text-strava border border-emerald-500/30 transition shadow-md">
-          <i class="fa-solid fa-shield-halved text-sm"></i>
-        </button>
+        <div class="flex flex-col sm:flex-row items-center gap-1.5">
+          <button onclick="openAdminModal()" id="header-admin-btn" title="Admin Database" aria-label="Admin Database" class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-95 text-strava border border-emerald-500/30 transition shadow-md">
+            <i class="fa-solid fa-shield-halved text-sm"></i>
+          </button>
+          <button onclick="openDebugModal()" id="header-debug-btn" title="Diagnosa Data" aria-label="Diagnosa Data" class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-95 text-amber-400 border border-amber-500/30 transition shadow-md">
+            <i class="fa-solid fa-bug text-sm"></i>
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -327,8 +333,44 @@
           Reset Demo
         </button>
       </div>
-      <div class="text-center">
+      <div class="flex items-center justify-center gap-4">
+        <button onclick="closeAdminModal(); openDebugModal();" class="text-xs text-amber-400 hover:text-amber-300 font-semibold transition">
+          <i class="fa-solid fa-bug mr-1"></i>Cek Diagnosa Data
+        </button>
+        <span class="text-slate-600">•</span>
         <button onclick="logoutAdmin()" class="text-xs text-slate-400 hover:text-white transition">Tutup Panel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Diagnosa Data (Built-in JS Checker) -->
+  <div id="debug-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl shadow-2xl border border-amber-500/30 overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-emerald-500/15 flex items-start justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+            <i class="fa-solid fa-bug text-lg"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-white leading-tight">Diagnosa Data GSheet</h3>
+            <p id="debug-subtitle" class="text-xs text-slate-400">Pemeriksaan otomatis tanpa perlu buka Console (F12)</p>
+          </div>
+        </div>
+        <button onclick="closeDebugModal()" class="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="debug-content" class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs sm:text-sm"></div>
+
+      <div class="p-3 sm:p-4 border-t border-emerald-500/15 bg-slate-950/60 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button id="copy-debug-btn" onclick="copyDebugReport()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm transition">
+          <i class="fa-solid fa-copy"></i>
+          <span>Salin Laporan Diagnosa</span>
+        </button>
+        <button onclick="closeDebugModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm transition">
+          Tutup
+        </button>
       </div>
     </div>
   </div>
@@ -375,10 +417,31 @@
       periodFilter: '2026-12',
       sortBy: 'distance',
       genderFilter: 'all',
-      search: ''
+      search: '',
+      debug: {
+        activeSheetId: DEFAULT_SHEET_CONFIG.sheetId,
+        activeTabRuns: DEFAULT_SHEET_CONFIG.tabRuns,
+        activeTabMembers: DEFAULT_SHEET_CONFIG.tabMembers,
+        totalRows: 0,
+        validRows: DEMO_RUNS.length,
+        skippedByStatus: 0,
+        normalizedCount: 0,
+        detectedCols: [],
+        mapping: {},
+        sampleNormalized: []
+      }
     };
 
     let chartInstance = null;
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     function normalizeNameKey(str) {
       return String(str || '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -521,6 +584,12 @@
       const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
       if (isoMatch) return new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
       return null;
+    }
+
+    function formatShortDateID(str) {
+      const d = parseDateObj(str);
+      if (!d) return String(str || '-');
+      return `${d.getDate()} ${MONTH_SHORT_ID[d.getMonth()]} ${d.getFullYear()}`;
     }
 
     function getLatestRunDateText() {
@@ -831,9 +900,9 @@
       tbody.innerHTML = genderFiltered.map((r, i) => `
         <tr class="hover:bg-emerald-500/5 transition">
           <td class="py-3 px-4">${getRankBadge(i + 1)}</td>
-          <td class="py-3 px-4 font-semibold text-white">${r.name}</td>
+          <td class="py-3 px-4 font-semibold text-white">${escapeHtml(r.name)}</td>
           <td class="py-3 px-4">
-            <span class="text-xs font-medium px-2.5 py-0.5 rounded-full ${r.gender === 'Perempuan' ? 'bg-pink-500/15 text-pink-300' : (r.gender === 'Belum Terdata' ? 'bg-slate-700/60 text-slate-300' : 'bg-sky-500/15 text-sky-300')}">${r.gender}</span>
+            <span class="text-xs font-medium px-2.5 py-0.5 rounded-full ${r.gender === 'Perempuan' ? 'bg-pink-500/15 text-pink-300' : (r.gender === 'Belum Terdata' ? 'bg-slate-700/60 text-slate-300' : 'bg-sky-500/15 text-sky-300')}">${escapeHtml(r.gender)}</span>
           </td>
           <td class="py-3 px-4 text-right font-bold text-emerald-300">${formatIDNumber(r.distance)} km</td>
           <td class="py-3 px-4 text-center text-slate-200">${r.sessions}x</td>
@@ -847,7 +916,7 @@
           <div class="flex items-center gap-3 min-w-0">
             ${getRankBadge(i + 1)}
             <div class="min-w-0">
-              <p class="font-bold text-sm text-white truncate">${r.name}</p>
+              <p class="font-bold text-sm text-white truncate">${escapeHtml(r.name)}</p>
               <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-300 mt-0.5">
                 <span class="font-semibold ${r.gender === 'Perempuan' ? 'text-pink-300' : (r.gender === 'Belum Terdata' ? 'text-slate-400' : 'text-sky-300')}">${r.gender === 'Perempuan' ? 'P' : (r.gender === 'Belum Terdata' ? '?' : 'L')}</span>
                 <span>• Sesi ${r.sessions}x</span>
@@ -989,22 +1058,224 @@
           ? distCell.v
           : parseNumberID(String(distCell?.f || distCell?.v || 0).replace(/km/gi, ''));
         const distVal = normalizeDistanceKm(rawDist, paceVal || estPaceVal, durMin);
+        const isNormalized = rawDist !== distVal;
 
-        if (rawDist !== distVal) {
+        const rowMeta = {
+          name,
+          date: dateVal,
+          distance: distVal,
+          pace: paceVal,
+          rawDist,
+          rawDistV: distCell?.v ?? null,
+          rawDistType: typeof distCell?.v,
+          rawDistF: distCell?.f ?? null,
+          durMin: Number(durMin.toFixed(2)),
+          paceVal: Number(paceVal.toFixed(2)),
+          isNormalized
+        };
+
+        if (isNormalized) {
           normalizedCount++;
-          if (sampleNormalized.length < 5) {
-            sampleNormalized.push({ name, rawV: distCell?.v, rawF: distCell?.f, durMin: Number(durMin.toFixed(2)), paceVal: Number(paceVal.toFixed(2)), fixedDist: Number(distVal.toFixed(2)) });
+          if (sampleNormalized.length < 15) {
+            sampleNormalized.push(rowMeta);
           }
         }
 
         if (distVal > 0 || dateVal) {
-          parsed.push({ name, date: dateVal, distance: distVal, pace: paceVal });
+          parsed.push(rowMeta);
         }
       });
+
+      state.debug = {
+        ...state.debug,
+        totalRows: rows.length,
+        validRows: parsed.length,
+        skippedByStatus,
+        normalizedCount,
+        detectedCols: cols.map((c, idx) => ({ idx, label: c?.label || '', type: c?.type || '' })),
+        mapping: { nameI, dateI, distI, paceI, durI, estPaceI, statusI },
+        sampleNormalized
+      };
 
       console.log(`[Recap] Total baris: ${rows.length}, Valid: ${parsed.length}, Dilewati Status!=OK: ${skippedByStatus}, Skala jarak dinormalisasi: ${normalizedCount}`);
       if (sampleNormalized.length) console.log('[Recap] Sampel normalisasi jarak:', sampleNormalized);
       return parsed;
+    }
+
+    function buildDebugReport() {
+      const periodRuns = getFilteredRuns();
+      const rawTotal = periodRuns.reduce((s, r) => s + Number(r.rawDist ?? r.distance ?? 0), 0);
+      const fixedTotal = periodRuns.reduce((s, r) => s + Number(r.distance || 0), 0);
+      const uniqueRunners = new Set(periodRuns.map(r => normalizeNameKey(r.name))).size;
+      const validPaces = periodRuns.filter(r => r.pace > 0).map(r => r.pace);
+      const avgPace = validPaces.length
+        ? validPaces.reduce((a, b) => a + b, 0) / validPaces.length
+        : 0;
+      const periodAnomalies = periodRuns.filter(r => r.isNormalized || (r.rawDist ?? r.distance) > 42 || r.distance > 42);
+      const sampleRows = (periodAnomalies.length ? periodAnomalies : state.debug.sampleNormalized).slice(0, 20);
+
+      return {
+        sumber: state.isLive ? 'Live GSheet' : 'Data Demo',
+        sheetId: state.debug.activeSheetId,
+        tabRuns: state.debug.activeTabRuns,
+        tabMembers: state.debug.activeTabMembers,
+        periodeAktif: getPeriodBadgeLabel(),
+        global: {
+          totalRows: state.debug.totalRows,
+          validRows: state.debug.validRows,
+          skippedByStatus: state.debug.skippedByStatus,
+          normalizedCount: state.debug.normalizedCount
+        },
+        mapping: state.debug.mapping,
+        cols: state.debug.detectedCols,
+        periode: {
+          sesi: periodRuns.length,
+          pelariAktif: uniqueRunners,
+          totalJarakSebelumNormalisasi: Number(rawTotal.toFixed(2)),
+          totalJarakSesudahNormalisasi: Number(fixedTotal.toFixed(2)),
+          avgPace: formatPaceMinSec(avgPace),
+          jumlahBarisAnomaliAtauDinormalisasi: periodAnomalies.length
+        },
+        sampelBaris: sampleRows.map(r => ({
+          name: r.name,
+          date: formatShortDateID(r.date),
+          rawDistV: r.rawDistV ?? r.distance,
+          rawDistType: r.rawDistType || typeof r.distance,
+          rawDistF: r.rawDistF ?? null,
+          durMin: r.durMin ?? 0,
+          paceVal: r.paceVal ?? Number((r.pace || 0).toFixed(2)),
+          rawDist: Number((r.rawDist ?? r.distance ?? 0).toFixed(2)),
+          fixedDist: Number((r.distance || 0).toFixed(2)),
+          isNormalized: Boolean(r.isNormalized)
+        })),
+        sumberSampel: periodAnomalies.length ? 'periode_aktif' : 'global_normalisasi'
+      };
+    }
+
+    function openDebugModal() {
+      const report = buildDebugReport();
+      document.getElementById('debug-subtitle').textContent = `${report.sumber} • Periode: ${report.periodeAktif}`;
+
+      const rowsHtml = report.sampelBaris.length
+        ? report.sampelBaris.map(r => `
+            <tr class="border-t border-emerald-500/10 hover:bg-emerald-500/5">
+              <td class="py-2 px-2.5 font-semibold text-white whitespace-nowrap">${escapeHtml(r.name)}</td>
+              <td class="py-2 px-2.5 text-slate-300 whitespace-nowrap">${escapeHtml(r.date)}</td>
+              <td class="py-2 px-2.5 text-amber-300 font-mono whitespace-nowrap">${escapeHtml(r.rawDistV)} <span class="text-slate-500">(${escapeHtml(r.rawDistType)})</span></td>
+              <td class="py-2 px-2.5 text-slate-300 font-mono whitespace-nowrap">${escapeHtml(r.rawDistF ?? '-')}</td>
+              <td class="py-2 px-2.5 text-right text-slate-300">${r.durMin}</td>
+              <td class="py-2 px-2.5 text-right text-slate-300">${r.paceVal}</td>
+              <td class="py-2 px-2.5 text-right font-bold ${r.isNormalized ? 'text-emerald-300' : 'text-slate-200'}">${formatIDNumber(r.fixedDist)} km</td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="7" class="py-6 text-center text-slate-400">Tidak ada baris jarak &gt; 42 km atau baris yang dinormalisasi.</td></tr>`;
+
+      const mappingText = Object.entries(report.mapping || {})
+        .map(([k, v]) => `<span class="px-2 py-0.5 rounded bg-slate-900/90 border border-emerald-500/20 font-mono text-[11px] text-emerald-300">${escapeHtml(k)}: <b>${escapeHtml(v)}</b></span>`)
+        .join(' ');
+
+      const sampleTitle = report.sumberSampel === 'periode_aktif'
+        ? `Sampel baris &gt; 42 km / dinormalisasi di ${escapeHtml(report.periodeAktif)} (maks. 20)`
+        : 'Tidak ada anomali di periode aktif — menampilkan sampel normalisasi global';
+
+      document.getElementById('debug-content').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="rounded-xl bg-slate-950/60 border border-emerald-500/15 p-3">
+            <p class="text-[11px] text-slate-400">Total Baris GSheet</p>
+            <p class="text-lg font-extrabold text-white">${report.global.totalRows.toLocaleString('id-ID')}</p>
+          </div>
+          <div class="rounded-xl bg-slate-950/60 border border-emerald-500/15 p-3">
+            <p class="text-[11px] text-slate-400">Valid (Status OK)</p>
+            <p class="text-lg font-extrabold text-emerald-300">${report.global.validRows.toLocaleString('id-ID')}</p>
+          </div>
+          <div class="rounded-xl bg-slate-950/60 border border-emerald-500/15 p-3">
+            <p class="text-[11px] text-slate-400">Dilewati Status!=OK</p>
+            <p class="text-lg font-extrabold text-rose-300">${report.global.skippedByStatus.toLocaleString('id-ID')}</p>
+          </div>
+          <div class="rounded-xl bg-slate-950/60 border border-amber-500/25 p-3">
+            <p class="text-[11px] text-slate-400">Skala Dinormalisasi</p>
+            <p class="text-lg font-extrabold text-amber-300">${report.global.normalizedCount.toLocaleString('id-ID')}</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/60 border border-emerald-500/20 p-3.5 space-y-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-300">Ringkasan ${escapeHtml(report.periodeAktif)}</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div><span class="text-slate-400">Sesi:</span> <b class="text-white">${report.periode.sesi}</b></div>
+            <div><span class="text-slate-400">Pelari:</span> <b class="text-white">${report.periode.pelariAktif}</b></div>
+            <div><span class="text-slate-400">Avg Pace:</span> <b class="text-white">${escapeHtml(report.periode.avgPace)}</b></div>
+            <div><span class="text-slate-400">Anomali:</span> <b class="text-amber-300">${report.periode.jumlahBarisAnomaliAtauDinormalisasi}</b></div>
+          </div>
+          <div class="pt-1 flex flex-wrap gap-x-6 gap-y-1 text-xs">
+            <div><span class="text-slate-400">Total jarak mentah (sebelum normalisasi):</span> <b class="text-rose-300">${formatIDNumber(report.periode.totalJarakSebelumNormalisasi)} km</b></div>
+            <div><span class="text-slate-400">Total jarak sesudah normalisasi:</span> <b class="text-emerald-300">${formatIDNumber(report.periode.totalJarakSesudahNormalisasi)} km</b></div>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/60 border border-emerald-500/15 p-3 space-y-1.5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Indeks Kolom Terdeteksi (${escapeHtml(report.tabRuns)})</p>
+          <div class="flex flex-wrap gap-1.5">${mappingText || '<span class="text-slate-400 text-xs">Belum sync live</span>'}</div>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/60 border border-emerald-500/15 overflow-hidden">
+          <div class="px-3.5 py-2.5 border-b border-emerald-500/15 text-xs font-bold text-slate-200">${sampleTitle}</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-[11px] sm:text-xs">
+              <thead>
+                <tr class="text-slate-400 bg-slate-900/60">
+                  <th class="py-2 px-2.5">Nama</th>
+                  <th class="py-2 px-2.5">Tanggal</th>
+                  <th class="py-2 px-2.5">rawV (tipe)</th>
+                  <th class="py-2 px-2.5">rawF</th>
+                  <th class="py-2 px-2.5 text-right">Dur(mnt)</th>
+                  <th class="py-2 px-2.5 text-right">Pace</th>
+                  <th class="py-2 px-2.5 text-right">Final</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('debug-modal').classList.remove('hidden');
+    }
+
+    function closeDebugModal() {
+      document.getElementById('debug-modal').classList.add('hidden');
+    }
+
+    async function copyDebugReport() {
+      const text = JSON.stringify(buildDebugReport(), null, 2);
+      const btn = document.getElementById('copy-debug-btn');
+      let ok = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        }
+      } catch (_) {}
+
+      if (!ok) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          ok = document.execCommand('copy');
+        } catch (_) {}
+        document.body.removeChild(ta);
+      }
+
+      if (ok) {
+        btn.innerHTML = '<i class="fa-solid fa-check"></i><span>Laporan Tersalin!</span>';
+        setTimeout(() => {
+          btn.innerHTML = '<i class="fa-solid fa-copy"></i><span>Salin Laporan Diagnosa</span>';
+        }, 2000);
+      }
     }
 
     async function syncFromSheet(sheetId, tabRuns, tabMembers) {
@@ -1019,6 +1290,9 @@
       state.runs = runs;
       state.members = members;
       state.isLive = true;
+      state.debug.activeSheetId = sheetId;
+      state.debug.activeTabRuns = tabRuns;
+      state.debug.activeTabMembers = tabMembers;
       const now = new Date();
       state.lastSync = `${String(now.getHours()).padStart(2, '0')}.${String(now.getMinutes()).padStart(2, '0')}`;
 
@@ -1082,6 +1356,18 @@
       state.lastSync = null;
       state.runs = [...DEMO_RUNS];
       state.members = { ...DEMO_MEMBERS };
+      state.debug = {
+        activeSheetId: DEFAULT_SHEET_CONFIG.sheetId,
+        activeTabRuns: DEFAULT_SHEET_CONFIG.tabRuns,
+        activeTabMembers: DEFAULT_SHEET_CONFIG.tabMembers,
+        totalRows: 0,
+        validRows: DEMO_RUNS.length,
+        skippedByStatus: 0,
+        normalizedCount: 0,
+        detectedCols: [],
+        mapping: {},
+        sampleNormalized: []
+      };
       populatePeriodControls();
       updateStatusBadge();
       renderDashboard();
@@ -1134,6 +1420,10 @@
         });
         renderDashboard();
       });
+    });
+
+    document.getElementById('debug-modal').addEventListener('click', e => {
+      if (e.target.id === 'debug-modal') closeDebugModal();
     });
 
     // Init
